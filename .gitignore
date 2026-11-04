@@ -99,7 +99,7 @@ id_rsa*
 secrets.json
 
 # Native binaries isolation (pure Python packaging SSOT)
-termux_stt/bin/
+amv_stt/bin/
 releases/
 *.bin
 *.tar.gz

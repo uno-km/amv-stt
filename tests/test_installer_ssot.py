@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 import pytest
-from termux_stt.platform.installer import EngineInstaller
+from amv_stt.platform.installer import EngineInstaller
 
 
 def test_candidate_whisper_urls_ssot():
@@ -18,6 +18,6 @@ def test_remediation_guide_output(capsys):
     EngineInstaller._print_remediation_guide()
     captured = capsys.readouterr().out
     assert "[AMEVA-STT-E001]" in captured
-    assert "pip install -U termux-stt" in captured
-    assert "npm install -g termux-stt@latest" in captured
+    assert "pip install -U amv-stt" in captured
+    assert "npm install -g amv-stt@latest" in captured
     assert "pip install ameva-runtime" in captured

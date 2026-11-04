@@ -1,17 +1,17 @@
 # docs/doc.config.yaml
-name: "Termux-STT"
-package_name_pypi: "termux-stt"
-package_name_npm: "termux-stt"
+name: "AMV-STT"
+package_name_pypi: "amv-stt"
+package_name_npm: "amv-stt"
 version: "v1.2.8"
 release_name: "Production Release"
 license: "Apache-2.0"
 platform: "Android ARM64 / Termux Bionic"
-github_repo_url: "https://github.com/uno-km/termux-stt"
+github_repo_url: "https://github.com/uno-km/amv-stt"
 
 tagline_en: "Unified On-Device Speech-to-Text Utilizing Device Resources & Pure Python 128d X-Vector Speaker Diarization"
 tagline_ko: "디바이스 리소스를 활용한 통합 온디바이스 음성인식(STT) 및 순수 Python 128d X-Vector 화자 분리 프레임워크"
 
-quick_install_cmd: "pip install --upgrade termux-stt && termux-stt install\n# or Node.js:\nnpm install -g termux-stt && termux-stt install"
+quick_install_cmd: "pip install --upgrade amv-stt && amv-stt install\n# or Node.js:\nnpm install -g amv-stt && amv-stt install"
 
 why_challenge_en: "Transcribing and diarizing multi-speaker conversations on edge devices typically demands heavy PyTorch runtimes (>2GB), external GPU servers, and severe cloud network latency with audio privacy risks."
 why_challenge_ko: "모바일 및 엣지 단말기에서 다중 화자 음성 인식 및 화자 분리를 수행하려면 2GB 이상의 무거운 PyTorch 런타임, 클라우드 API 호출 비용, 오디오 개인정보 유출 위험 및 심각한 지연시간이 발생합니다."
@@ -63,7 +63,7 @@ matrix_table:
     status: "Production"
 
 code_example_py: |
-  from termux_stt import create_engine
+  from amv_stt import create_engine
 
   # 1. Initialize Engine (auto-loads native ARM NEON binary & cached model)
   engine = create_engine("whisper", model="tiny", lang="en", threads=4)
@@ -80,7 +80,7 @@ code_example_py: |
       print(f"[{seg.speaker}] ({seg.start:.1f}s -> {seg.end:.1f}s): {seg.text}")
 
 code_example_js: |
-  const { createEngine } = require("termux-stt");
+  const { createEngine } = require("amv-stt");
 
   async function main() {
     // 1. Initialize Whisper Engine
@@ -96,24 +96,24 @@ code_example_js: |
 installation_body: |
   <div class="alert alert-tip">
     <span class="alert-title">1-Click Self-Contained Automated Installation</span>
-    <p><code>termux-stt</code> includes an automated self-contained installer that provisions all native dependencies, compiles ARM NEON C++ binaries, and verifies hardware vector extensions in a single command.</p>
+    <p><code>amv-stt</code> includes an automated self-contained installer that provisions all native dependencies, compiles ARM NEON C++ binaries, and verifies hardware vector extensions in a single command.</p>
   </div>
 
   <h3>1. Automated Package Installation</h3>
   
   <h4>Python Edition (PyPI):</h4>
   <pre><code># 1. Install official PyPI package
-  pip install --upgrade termux-stt
+  pip install --upgrade amv-stt
 
   # 2. 1-Click native compiler and dependency provisioning
-  termux-stt install</code></pre>
+  amv-stt install</code></pre>
 
   <h4>Node.js / TypeScript Edition (npm):</h4>
   <pre><code># 1. Install official global npm package
-  npm install -g termux-stt
+  npm install -g amv-stt
 
   # 2. 1-Click native setup
-  termux-stt install</code></pre>
+  amv-stt install</code></pre>
 
   <h3>2. Android Termux Prerequisites & System Dependencies</h3>
   <p>If you are provisioning a clean Android Termux environment from scratch, execute the following system package installations:</p>
@@ -132,7 +132,7 @@ installation_body: |
 
   <h3>3. Self-Healing Diagnostic Health Check</h3>
   <p>Verify that your system environment, audio linkers, and ARM NEON binaries are fully functional:</p>
-  <pre><code>termux-stt doctor</code></pre>
+  <pre><code>amv-stt doctor</code></pre>
   <p><strong>Expected Terminal Output:</strong></p>
   <pre><code>System Environment Check:
   -----------------------------------
@@ -153,22 +153,22 @@ installation_body: |
 quickstart_body: |
   <div class="alert alert-tip">
     <span class="alert-title">Included 60.00s JFK Sample Audio</span>
-    <p><code>termux-stt</code> packages John F. Kennedy's 1961 Inaugural Address (<code>samples/jfk_1min.wav</code>, 16kHz Mono PCM) for instant out-of-the-box verification!</p>
+    <p><code>amv-stt</code> packages John F. Kennedy's 1961 Inaugural Address (<code>samples/jfk_1min.wav</code>, 16kHz Mono PCM) for instant out-of-the-box verification!</p>
   </div>
 
   <h3>Recipe 1: 1-Line Subtitle Transcription (SRT / WebVTT / JSON)</h3>
   <pre><code># 1. Transcribe audio and export to synchronized SRT subtitles
-  termux-stt transcribe samples/jfk_1min.wav --format srt > subtitles.srt
+  amv-stt transcribe samples/jfk_1min.wav --format srt > subtitles.srt
 
   # 2. Export directly to WebVTT for HTML5 video players
-  termux-stt transcribe samples/jfk_1min.wav --format vtt > subtitles.vtt
+  amv-stt transcribe samples/jfk_1min.wav --format vtt > subtitles.vtt
 
   # 3. Export to structured JSON for data pipelines
-  termux-stt transcribe samples/jfk_1min.wav --format json > output.json</code></pre>
+  amv-stt transcribe samples/jfk_1min.wav --format json > output.json</code></pre>
 
   <h3>Recipe 2: 128d Speaker Diarization ("Who Spoke When?")</h3>
   <p>Run high-precision 2-speaker diarization using pure Python K-Means clustering without PyTorch:</p>
-  <pre><code>termux-stt diarize samples/jfk_1min.wav --speakers 2 --format text</code></pre>
+  <pre><code>amv-stt diarize samples/jfk_1min.wav --speakers 2 --format text</code></pre>
   <p><strong>Sample Output:</strong></p>
   <pre><code>[Speaker 0] Vice President Johnson, Mr. Speaker, Mr. Chief Justice, President Eisenhower...
   [Speaker 0] Nixon, President Truman, Reverend clergy, fellow citizens...
@@ -177,18 +177,18 @@ quickstart_body: |
   <h3>Recipe 3: Real-Time Microphone Streaming</h3>
   <p>Speak directly into your smartphone microphone with low latency and real-time Silero-VAD silence filtering:</p>
   <pre><code># CLI real-time listener (Press Ctrl+C to terminate)
-  termux-stt listen --engine whisper --model tiny --lang ko</code></pre>
+  amv-stt listen --engine whisper --model tiny --lang ko</code></pre>
 
   <h3>Recipe 4: High-Precision Domain Prompting & Translation</h3>
   <pre><code># Provide context prompt hints for specialized medical/technical vocabularies and translate to English
-  termux-stt transcribe meeting.wav \
+  amv-stt transcribe meeting.wav \
     --model small \
     --prompt "AMEVA-Forge, WebGPU, ARM NEON, Bionic libc" \
     --translate \
     --format srt</code></pre>
 
   <h3>Recipe 5: Programmatic Python SDK Integration</h3>
-  <pre><code>from termux_stt import create_engine
+  <pre><code>from amv_stt import create_engine
 
   # 1. Initialize Engine with optimal threads
   engine = create_engine("whisper", model="base", lang="en", threads=4)
@@ -201,7 +201,7 @@ quickstart_body: |
   print("SRT Block:\n", result.to_srt())</code></pre>
 
   <h3>Recipe 6: Programmatic Node.js / TypeScript API</h3>
-  <pre><code>const { createEngine } = require("termux-stt");
+  <pre><code>const { createEngine } = require("amv-stt");
 
   async function transcribeAudio() {
     const engine = createEngine("whisper", { model: "tiny", lang: "en", threads: 4 });
@@ -399,7 +399,7 @@ benchmarks_body: |
   </table>
 
   <h3>3. Memory Footprint & Thermal Safety</h3>
-  <p>Under continuous batch execution, <code>termux-stt</code> maintains a memory footprint between <strong>5.75 MB and 48.2 MB</strong>, consuming less than 14% of Android's Low Memory Killer (LMK) threshold (350 MB), ensuring zero background process eviction.</p>
+  <p>Under continuous batch execution, <code>amv-stt</code> maintains a memory footprint between <strong>5.75 MB and 48.2 MB</strong>, consuming less than 14% of Android's Low Memory Killer (LMK) threshold (350 MB), ensuring zero background process eviction.</p>
 
 advanced_parameters_body: |
   <h3>1. Whisper.cpp GGML Quantization Profiles</h3>
@@ -470,11 +470,11 @@ advanced_parameters_body: |
   <h3>3. Direct Local Custom Model Paths (BitNet / LLaMA / Fine-tuned Weights)</h3>
   <p>Pass local file paths directly to bypass ModelHub downloading and execute custom fine-tuned models:</p>
   <pre><code># Direct path to local fine-tuned or BitNet 1.58b GGML weights
-  termux-stt transcribe audio.wav --model /sdcard/models/custom-whisper-q5_1.bin</code></pre>
+  amv-stt transcribe audio.wav --model /sdcard/models/custom-whisper-q5_1.bin</code></pre>
 
   <h3>4. CPU Big-Core Pinning & Mobile Thermal Management</h3>
   <pre><code># Pin execution to 4 high-performance big cores (Cortex-A78 / X1)
-  termux-stt transcribe audio.wav --threads 4</code></pre>
+  amv-stt transcribe audio.wav --threads 4</code></pre>
 
 changelog:
   - version: "v1.1.1"
@@ -528,7 +528,7 @@ changelog:
       - "Official JFK 60s Sample Audio: Integrated clean 16kHz Mono PCM sample (samples/jfk_1min.wav)."
       - "Zero-Subprocess Wave Parsing: Pure Python wave direct parser bypassing FFmpeg subprocessing."
       - "Bionic Dynamic Linker Defense: Packaged libbluray and libxml2 in automated installer."
-      - "1-Click Installer CLI: Registered termux-stt install command."
+      - "1-Click Installer CLI: Registered amv-stt install command."
       - "Dual-Engine Monorepo Packaging: Full root package.json support for npm install -g git+...."
   - version: "v1.0.1"
     date: "2026-08-20"

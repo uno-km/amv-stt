@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 import pytest
 
-from termux_stt.diarization.clustering import KMeans, cosine_similarity, euclidean_distance
-from termux_stt.diarization.mapper import SpeakerMapper
-from termux_stt.export.result import Segment
+from amv_stt.diarization.clustering import KMeans, cosine_similarity, euclidean_distance
+from amv_stt.diarization.mapper import SpeakerMapper
+from amv_stt.export.result import Segment
 
 
 def test_distance_and_similarity():
@@ -87,7 +87,7 @@ def test_speaker_mapper_empty_labels_fallback_unknown():
 
 
 def test_sherpa_diarizer_strict_opencl_protocol():
-    from termux_stt.diarization.sherpa_diarizer import SherpaDiarizer
+    from amv_stt.diarization.sherpa_diarizer import SherpaDiarizer
 
     # 1. Explicit opencl -> opencl provider allowed
     d_opencl = SherpaDiarizer(device="opencl")
@@ -118,7 +118,7 @@ def test_sherpa_diarizer_strict_opencl_protocol():
 def test_sherpa_diarizer_audio_sample_loader(tmp_path):
     import array
     import wave
-    from termux_stt.diarization.sherpa_diarizer import SherpaDiarizer
+    from amv_stt.diarization.sherpa_diarizer import SherpaDiarizer
 
     wav_file = str(tmp_path / "test_16k_mono.wav")
     sr = 16000
@@ -138,10 +138,10 @@ def test_sherpa_diarizer_audio_sample_loader(tmp_path):
 
 
 def test_sherpa_diarizer_2tier_dispatch(monkeypatch):
-    from termux_stt.diarization.sherpa_diarizer import SherpaDiarizer
+    from amv_stt.diarization.sherpa_diarizer import SherpaDiarizer
 
     diarizer = SherpaDiarizer()
-    monkeypatch.setattr("termux_stt.diarization.sherpa_diarizer.preprocess", lambda p, **kw: p)
+    monkeypatch.setattr("amv_stt.diarization.sherpa_diarizer.preprocess", lambda p, **kw: p)
     monkeypatch.setattr(diarizer, "_resolve_models", lambda: ("/mock/seg.onnx", "/mock/emb.onnx"))
 
     # Test 1: Tier 1 success
@@ -180,7 +180,7 @@ def test_sherpa_diarizer_2tier_dispatch(monkeypatch):
 
 
 def test_sherpa_diarizer_speed_modes():
-    from termux_stt.diarization.sherpa_diarizer import SherpaDiarizer
+    from amv_stt.diarization.sherpa_diarizer import SherpaDiarizer
 
     # 1. balanced default -> 0.25
     d_balanced = SherpaDiarizer(speed_mode="balanced")

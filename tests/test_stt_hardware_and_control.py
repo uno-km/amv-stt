@@ -14,13 +14,13 @@ import os
 import unittest
 from unittest.mock import MagicMock, patch
 
-from termux_stt.exceptions import ErrorCode, PlatformNotSupportedError
-from termux_stt.platform.hardware import resolve_device
-from termux_stt.engine.whisper_engine import WhisperEngine
-from termux_stt.engine.base import EngineConfig
-from termux_stt.export.result import TranscriptResult, Segment
-from termux_stt.control.component import STTControl
-from termux_stt.adapter import STTOrchestratorAdapter, create_adapter
+from amv_stt.exceptions import ErrorCode, PlatformNotSupportedError
+from amv_stt.platform.hardware import resolve_device
+from amv_stt.engine.whisper_engine import WhisperEngine
+from amv_stt.engine.base import EngineConfig
+from amv_stt.export.result import TranscriptResult, Segment
+from amv_stt.control.component import STTControl
+from amv_stt.adapter import STTOrchestratorAdapter, create_adapter
 
 
 class TestSttHardwareAndControl(unittest.TestCase):

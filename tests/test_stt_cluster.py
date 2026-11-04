@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-AMEVA Unified Distributed RPC Cluster Orchestration Cold Tests for termux-stt.
+AMEVA Unified Distributed RPC Cluster Orchestration Cold Tests for amv-stt.
 Strict Protocol: Zero-Silent-Fallback & Fail-Fast Verification.
 Component: [STT-CLUSTER]
 """
@@ -10,19 +10,19 @@ import socket
 import pytest
 from unittest.mock import patch, MagicMock
 
-import termux_stt as stt
-from termux_stt.exceptions import (
+import amv_stt as stt
+from amv_stt.exceptions import (
     ClusterConnectionError,
     ClusterConfigurationError,
 )
-from termux_stt.cluster import (
+from amv_stt.cluster import (
     parse_cluster_rpc_spec,
     verify_rpc_cluster_nodes,
     verify_rpc_cluster_health,
 )
-from termux_stt.engine.base import EngineConfig
-from termux_stt.engine.whisper_engine import WhisperEngine
-from termux_stt.cli.main import _run_cli
+from amv_stt.engine.base import EngineConfig
+from amv_stt.engine.whisper_engine import WhisperEngine
+from amv_stt.cli.main import _run_cli
 
 
 def test_parse_cluster_rpc_spec_valid():
@@ -116,7 +116,7 @@ def test_whisper_engine_cluster_args(tmp_path):
     engine = WhisperEngine(config)
     captured_cmd = []
 
-    from termux_stt.platform.process_pool import SubprocessResult
+    from amv_stt.platform.process_pool import SubprocessResult
 
     def fake_run_isolated(cmd, env=None, timeout_sec=None):
         captured_cmd.extend(cmd)
@@ -128,9 +128,9 @@ def test_whisper_engine_cluster_args(tmp_path):
         )
 
     with patch.object(engine, "_get_binary_path", return_value=str(tmp_path / "whisper-cli")), \
-         patch("termux_stt.engine.whisper_engine.verify_rpc_cluster_nodes") as mock_verify, \
-         patch("termux_stt.audio.preprocessor.ensure_wav_format", return_value=str(dummy_wav)), \
-         patch("termux_stt.platform.process_pool.run_isolated", side_effect=fake_run_isolated):
+         patch("amv_stt.engine.whisper_engine.verify_rpc_cluster_nodes") as mock_verify, \
+         patch("amv_stt.audio.preprocessor.ensure_wav_format", return_value=str(dummy_wav)), \
+         patch("amv_stt.platform.process_pool.run_isolated", side_effect=fake_run_isolated):
 
         res = engine.transcribe(str(dummy_wav))
 
@@ -148,8 +148,8 @@ def test_cli_stt_cluster_rpc_servers_arg(tmp_path):
     dummy_wav = tmp_path / "test.wav"
     dummy_wav.write_bytes(b"RIFF" + b"\x00" * 36 + b"data" + b"\x00" * 16)
 
-    with patch("termux_stt.cli.transcribe.create_engine") as mock_create, \
-         patch("termux_stt.cli.transcribe.resolve_safe_output_path", return_value=str(tmp_path / "out.txt")):
+    with patch("amv_stt.cli.transcribe.create_engine") as mock_create, \
+         patch("amv_stt.cli.transcribe.resolve_safe_output_path", return_value=str(tmp_path / "out.txt")):
         mock_eng = MagicMock()
         mock_res = MagicMock()
         mock_res.text = "Transcribed speech text"
@@ -157,7 +157,7 @@ def test_cli_stt_cluster_rpc_servers_arg(tmp_path):
         mock_create.return_value = mock_eng
 
         with patch("sys.argv", [
-            "termux-stt",
+            "amv-stt",
             "transcribe",
             str(dummy_wav),
             "--cluster-rpc-servers", "192.0.2.11:50052,192.0.2.12:50052",

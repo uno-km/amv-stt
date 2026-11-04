@@ -6,11 +6,11 @@
 
 import os
 
-import termux_stt
+import amv_stt
 
 
 def main():
-    engine = termux_stt.create_engine("whisper")
+    engine = amv_stt.create_engine("whisper")
 
     audio_files = ["audio1.wav", "audio2.wav"]
 

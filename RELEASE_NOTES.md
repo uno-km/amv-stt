@@ -1,3 +1,15 @@
+# v3.0.0 (2026-11-04) — Python import name follows the amv-stt package name
+
+### Changed
+- The Python package is now `amv_stt` (previously `termux_stt`). Code, CLI entry points, scripts, docs and cross-package references use the amv-* names.
+- `import termux_stt` keeps working through a deprecated alias that returns the same module objects and emits a `DeprecationWarning`. The alias will be removed in a future major release.
+
+### Unchanged
+- On-disk cache and data directories (for example `~/.cache/termux-*`) keep their names, so models already downloaded on devices stay in use.
+- Termux platform commands (`termux-tts-speak`, `termux-wake-lock`, `termux-api`, ...) keep their names.
+
+---
+
 # v2.1.0 (2026-10-13) — Neural Multi-Speaker Diarization & Concurrent GPU/CPU Pipeline
 
 Replaced legacy Vosk with neural speaker diarization (PyAnnote 3.0 + CAM++ 192d + TS-VAD overlap resolver), introduced concurrent Whisper GPU and Sherpa CPU dual-pipeline for 4x speedup, and standardized on Apache-2.0.

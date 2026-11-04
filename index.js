@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR Commercial-License
  */
 /**
- * termux-stt Node.js entry point (v2.0.0)
+ * amv-stt Node.js entry point (v2.0.0)
  */
 
 const { Engine, TranscriptResult, Segment, formatTime } = require('./lib/engine');

@@ -4,11 +4,11 @@
 # 실행 방법: python 02_realtime_mic.py
 # 이 예제는 마이크 입력을 실시간으로 스트리밍하여 전사합니다.
 
-import termux_stt
+import amv_stt
 
 
 def main():
-    engine = termux_stt.create_engine("sherpa-onnx")
+    engine = amv_stt.create_engine("sherpa-onnx")
 
     print("마이크 입력을 시작합니다... (종료: Ctrl+C)")
     try:

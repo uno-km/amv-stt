@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 from unittest.mock import patch
 
-from termux_stt.cli.main import _run_cli
+from amv_stt.cli.main import _run_cli
 
 
 def test_doctor_command_runs(capsys):
-    with patch("sys.argv", ["termux-stt", "doctor"]):
+    with patch("sys.argv", ["amv-stt", "doctor"]):
         _run_cli()
     captured = capsys.readouterr()
     assert "System Environment Check:" in captured.out
@@ -14,7 +14,7 @@ def test_doctor_command_runs(capsys):
 
 
 def test_models_list_command(capsys):
-    with patch("sys.argv", ["termux-stt", "models", "list"]):
+    with patch("sys.argv", ["amv-stt", "models", "list"]):
         _run_cli()
     captured = capsys.readouterr()
     assert "Cached Local Models" in captured.out
@@ -24,9 +24,9 @@ def test_models_list_command(capsys):
 
 def test_install_command():
     from unittest.mock import patch
-    from termux_stt.cli.main import main
+    from amv_stt.cli.main import main
 
-    with patch("sys.argv", ["termux-stt", "install"]), patch("termux_stt.platform.installer.EngineInstaller.install_standard") as mock_inst:
+    with patch("sys.argv", ["amv-stt", "install"]), patch("amv_stt.platform.installer.EngineInstaller.install_standard") as mock_inst:
         mock_inst.return_value = {"whisper": True, "model(tiny)": True}
         main()
         mock_inst.assert_called_once()
@@ -34,9 +34,9 @@ def test_install_command():
 
 def test_install_command_all():
     from unittest.mock import patch
-    from termux_stt.cli.main import main
+    from amv_stt.cli.main import main
 
-    with patch("sys.argv", ["termux-stt", "install", "--all"]), patch("termux_stt.platform.installer.EngineInstaller.install_all") as mock_inst:
+    with patch("sys.argv", ["amv-stt", "install", "--all"]), patch("amv_stt.platform.installer.EngineInstaller.install_all") as mock_inst:
         mock_inst.return_value = {"whisper": True, "sherpa": True, "diarization": True, "model(tiny)": True}
         main()
         mock_inst.assert_called_once()
@@ -49,7 +49,7 @@ def test_benchmark_duration_from_wave_header(capsys):
     import wave
     from unittest.mock import MagicMock
 
-    from termux_stt.cli.benchmark import run_benchmark
+    from amv_stt.cli.benchmark import run_benchmark
 
     tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
     tmp.close()
@@ -75,8 +75,8 @@ def test_benchmark_duration_from_wave_header(capsys):
         mock_result.segments = [MagicMock()]
         mock_engine.transcribe.return_value = mock_result
 
-        with patch("termux_stt.cli.benchmark.create_engine", return_value=mock_engine):
-            with patch("termux_stt.cli.benchmark.get_audio_info", side_effect=RuntimeError("ffprobe missing")):
+        with patch("amv_stt.cli.benchmark.create_engine", return_value=mock_engine):
+            with patch("amv_stt.cli.benchmark.get_audio_info", side_effect=RuntimeError("ffprobe missing")):
                 run_benchmark(args)
 
         captured = capsys.readouterr().out
@@ -92,7 +92,7 @@ def test_benchmark_duration_unknown_no_fake_10s(capsys):
     import tempfile
     from unittest.mock import MagicMock
 
-    from termux_stt.cli.benchmark import run_benchmark
+    from amv_stt.cli.benchmark import run_benchmark
 
     tmp = tempfile.NamedTemporaryFile(suffix=".raw", delete=False)
     tmp.write(b"not a valid wav or media file")
@@ -113,8 +113,8 @@ def test_benchmark_duration_unknown_no_fake_10s(capsys):
         mock_result.segments = []
         mock_engine.transcribe.return_value = mock_result
 
-        with patch("termux_stt.cli.benchmark.create_engine", return_value=mock_engine):
-            with patch("termux_stt.cli.benchmark.get_audio_info", side_effect=RuntimeError("ffprobe missing")):
+        with patch("amv_stt.cli.benchmark.create_engine", return_value=mock_engine):
+            with patch("amv_stt.cli.benchmark.get_audio_info", side_effect=RuntimeError("ffprobe missing")):
                 run_benchmark(args)
 
         captured = capsys.readouterr().out

@@ -1,16 +1,16 @@
-# Termux-STT (v1.1.0)
+# AMV-STT (v1.1.0)
 > Unified On-Device Speech-to-Text & Pure Python 128d X-Vector Speaker Diarization
 
 ## Quick Specification for AI Coding Agents
-- Official Repo: https://github.com/uno-km/termux-stt
-- Installation: `pip install --upgrade termux-stt && termux-stt install
+- Official Repo: https://github.com/uno-km/amv-stt
+- Installation: `pip install --upgrade amv-stt && amv-stt install
 # or Node.js:
-npm install -g termux-stt && termux-stt install`
+npm install -g amv-stt && amv-stt install`
 - Architecture: Integrates Whisper.cpp, Vosk, and Sherpa-ONNX with a closed-form pure-Python 128-dimensional X-Vector clustering algorithm that operates in under 80MB RAM with zero cloud egress.
 
 ## Canonical Code Pattern
 ```python
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 # 1. Initialize Engine (auto-loads native ARM NEON binary & cached model)
 engine = create_engine("whisper", model="tiny", lang="en", threads=4)

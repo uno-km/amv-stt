@@ -4,12 +4,12 @@
 # 실행 방법: python 01_basic_transcribe.py
 # 이 예제는 Whisper 엔진을 사용하여 오디오 파일을 전사합니다.
 
-import termux_stt
+import amv_stt
 
 
 def main():
     # 엔진 생성
-    engine = termux_stt.create_engine("whisper", model="base")
+    engine = amv_stt.create_engine("whisper", model="base")
 
     # 전사 수행
     result = engine.transcribe("sample_audio.wav")

@@ -4,11 +4,11 @@
 # 실행 방법: python 03_speaker_diarization.py
 # 이 예제는 화자 분리(Diarization)를 수행합니다.
 
-import termux_stt
+import amv_stt
 
 
 def main():
-    engine = termux_stt.create_engine("whisper")
+    engine = amv_stt.create_engine("whisper")
 
     print("화자 분리를 시작합니다...")
     result = engine.diarize("sample_audio.wav", num_speakers=2)

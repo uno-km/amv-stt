@@ -331,7 +331,7 @@ All process lifecycle management was converted to synchronous execution with str
 
 ```python
 def exterminate_sync(ssh, dev_id):
-    kill_cmd = "pkill -9 -f 'whisper|termux-stt' 2>/dev/null; sleep 1"
+    kill_cmd = "pkill -9 -f 'whisper|amv-stt' 2>/dev/null; sleep 1"
     _, stdout, _ = ssh.exec_command(kill_cmd)
     stdout.channel.recv_exit_status()  # Hardware barrier
 ```

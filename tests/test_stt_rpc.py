@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
-"""Unit tests for distributed RPC and multi-node tensor splitting in termux-stt."""
+"""Unit tests for distributed RPC and multi-node tensor splitting in amv-stt."""
 
 import os
 import sys
@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 import pytest
 
-from termux_stt.engine.base import EngineConfig
-from termux_stt.engine.whisper_engine import WhisperEngine
-from termux_stt.cli.main import _run_cli
+from amv_stt.engine.base import EngineConfig
+from amv_stt.engine.whisper_engine import WhisperEngine
+from amv_stt.cli.main import _run_cli
 
 
 def test_cli_stt_rpc_and_tensor_split_args(tmp_path):
@@ -18,8 +18,8 @@ def test_cli_stt_rpc_and_tensor_split_args(tmp_path):
     dummy_wav = tmp_path / "test.wav"
     dummy_wav.write_bytes(b"RIFF" + b"\x00" * 36 + b"data" + b"\x00" * 16)
 
-    with patch("termux_stt.cli.transcribe.create_engine") as mock_create, \
-         patch("termux_stt.cli.transcribe.resolve_safe_output_path", return_value=str(tmp_path / "out.txt")):
+    with patch("amv_stt.cli.transcribe.create_engine") as mock_create, \
+         patch("amv_stt.cli.transcribe.resolve_safe_output_path", return_value=str(tmp_path / "out.txt")):
         mock_eng = MagicMock()
         mock_res = MagicMock()
         mock_res.text = "Transcribed speech text"
@@ -27,7 +27,7 @@ def test_cli_stt_rpc_and_tensor_split_args(tmp_path):
         mock_create.return_value = mock_eng
 
         with patch("sys.argv", [
-            "termux-stt",
+            "amv-stt",
             "transcribe",
             str(dummy_wav),
             "--rpc", "192.168.0.220:50052,192.168.0.253:50052",
@@ -62,7 +62,7 @@ def test_whisper_engine_transcribe_injects_rpc(tmp_path):
 
     captured_cmd = []
 
-    from termux_stt.platform.process_pool import SubprocessResult
+    from amv_stt.platform.process_pool import SubprocessResult
 
     def fake_run_isolated(cmd, env=None, timeout_sec=None):
         captured_cmd.extend(cmd)
@@ -74,9 +74,9 @@ def test_whisper_engine_transcribe_injects_rpc(tmp_path):
         )
 
     with patch.object(engine, "_get_binary_path", return_value=str(tmp_path / "whisper-cli")), \
-         patch("termux_stt.engine.whisper_engine.verify_rpc_cluster_nodes"), \
-         patch("termux_stt.audio.preprocessor.ensure_wav_format", return_value=str(dummy_wav)), \
-         patch("termux_stt.platform.process_pool.run_isolated", side_effect=fake_run_isolated):
+         patch("amv_stt.engine.whisper_engine.verify_rpc_cluster_nodes"), \
+         patch("amv_stt.audio.preprocessor.ensure_wav_format", return_value=str(dummy_wav)), \
+         patch("amv_stt.platform.process_pool.run_isolated", side_effect=fake_run_isolated):
 
         res = engine.transcribe(str(dummy_wav))
 

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 import pytest
 
-from termux_stt import create_engine
-from termux_stt.engine.sherpa_engine import SherpaEngine
+from amv_stt import create_engine
+from amv_stt.engine.sherpa_engine import SherpaEngine
 
 
 def test_sherpa_engine_creation():
@@ -17,8 +17,8 @@ def test_sherpa_binary_missing_raises(monkeypatch):
     engine = create_engine("sherpa", model="zipformer-ko")
 
     # Mock preprocess and ModelHub to return valid paths without network requests
-    monkeypatch.setattr("termux_stt.audio.preprocessor.preprocess", lambda p, **kw: p)
-    monkeypatch.setattr("termux_stt.models.hub.ModelHub.ensure_model", lambda e, m: "/mock/model/dir")
+    monkeypatch.setattr("amv_stt.audio.preprocessor.preprocess", lambda p, **kw: p)
+    monkeypatch.setattr("amv_stt.models.hub.ModelHub.ensure_model", lambda e, m: "/mock/model/dir")
     monkeypatch.setattr(engine, "_find_binary", lambda: None)
 
     # Calling transcribe without sherpa-onnx binary installed raises RuntimeError

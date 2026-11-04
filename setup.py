@@ -3,7 +3,7 @@
 from setuptools import find_packages, setup
 
 setup(
-    name="termux-stt",
+    name="amv-stt",
     version="1.5.0",
     description="Android on-device STT framework for Termux - whisper.cpp, vosk, sherpa-onnx unified",
     author="Eunho Kim (@uno-km)",
@@ -18,8 +18,8 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "termux-stt = termux_stt.cli.main:main",
-            "termux-stt-install = termux_stt.platform.installer:main",
+            "amv-stt = amv_stt.cli.main:main",
+            "amv-stt-install = amv_stt.platform.installer:main",
         ]
     }
 )

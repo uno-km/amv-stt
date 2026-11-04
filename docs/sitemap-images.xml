@@ -2,17 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://uno-km.github.io/termux-stt/index.html</loc>
+    <loc>https://uno-km.github.io/amv-stt/index.html</loc>
     <image:image>
-      <image:loc>https://uno-km.github.io/termux-stt/favicon.svg</image:loc>
-      <image:title>termux-stt Logo</image:title>
+      <image:loc>https://uno-km.github.io/amv-stt/favicon.svg</image:loc>
+      <image:title>amv-stt Logo</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://uno-km.github.io/termux-stt/showcase.html</loc>
+    <loc>https://uno-km.github.io/amv-stt/showcase.html</loc>
     <image:image>
-      <image:loc>https://uno-km.github.io/termux-stt/favicon.svg</image:loc>
-      <image:title>termux-stt Live Audio Showcase</image:title>
+      <image:loc>https://uno-km.github.io/amv-stt/favicon.svg</image:loc>
+      <image:title>amv-stt Live Audio Showcase</image:title>
     </image:image>
   </url>
 </urlset>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-stt"
-version = "2.1.0"
+version = "3.0.0"
 description = "On-device Speech-to-Text & Neural Diarization framework for Android Termux (Whisper.cpp Vulkan GPU & Sherpa-ONNX)"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -78,11 +78,11 @@ gpu = ["ameva-runtime>=2.0.0"]
 dev = ["pytest", "ruff", "mypy"]
 
 [project.scripts]
-amv-stt = "termux_stt.cli.main:main"
-amv-stt-install = "termux_stt.platform.installer:main"
+amv-stt = "amv_stt.cli.main:main"
+amv-stt-install = "amv_stt.platform.installer:main"
 
 [project.entry-points."ameva.components"]
-amv-stt = "termux_stt.adapter:create_adapter"
+amv-stt = "amv_stt.adapter:create_adapter"
 
 
 [project.urls]
@@ -100,11 +100,11 @@ select = ["E", "F", "W", "I"]
 ignore = ["E501", "E722"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["termux_stt"]
+known-first-party = ["amv_stt"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["termux_stt*"]
+include = ["amv_stt*", "termux_stt"]
 exclude = ["tests*", "docs*", "examples*"]
 
 [tool.pytest.ini_options]

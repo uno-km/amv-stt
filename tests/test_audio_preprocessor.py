@@ -6,8 +6,8 @@ import wave
 
 import pytest
 
-from termux_stt.audio.loader import get_audio_info, is_supported_format
-from termux_stt.audio.preprocessor import _check_pure_wav, ensure_wav_format, validate_audio
+from amv_stt.audio.loader import get_audio_info, is_supported_format
+from amv_stt.audio.preprocessor import _check_pure_wav, ensure_wav_format, validate_audio
 
 
 def _create_synthetic_wav(path: str, sr: int = 16000, channels: int = 1, duration_sec: float = 1.0):
@@ -77,8 +77,8 @@ def test_ensure_wav_format_passthrough(tmp_path):
 
 
 def test_load_audio_and_mic_fail_fast(tmp_path):
-    from termux_stt.audio.loader import load_audio
-    from termux_stt.audio.mic import MicCapture
+    from amv_stt.audio.loader import load_audio
+    from amv_stt.audio.mic import MicCapture
 
     wav_16k_mono = str(tmp_path / "mono_16k.wav")
     _create_synthetic_wav(wav_16k_mono, 16000, 1, 0.5)
@@ -101,7 +101,7 @@ def test_split_by_speech_ffmpeg_failure_raises_and_cleans_up(tmp_path):
     import subprocess
     from unittest.mock import patch
 
-    from termux_stt.audio.vad import VADResult, split_by_speech
+    from amv_stt.audio.vad import VADResult, split_by_speech
 
     wav_16k_mono = str(tmp_path / "mono_16k.wav")
     _create_synthetic_wav(wav_16k_mono, 16000, 1, 1.0)

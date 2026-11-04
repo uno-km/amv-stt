@@ -3,8 +3,8 @@
 
 import pytest
 
-from termux_stt.models.hub import ModelHub
-from termux_stt.models.registry import MODEL_REGISTRY, get_default_model, get_model_info
+from amv_stt.models.hub import ModelHub
+from amv_stt.models.registry import MODEL_REGISTRY, get_default_model, get_model_info
 
 
 def test_model_registry_completeness():

@@ -4,9 +4,9 @@ import os
 import tempfile
 import wave
 import pytest
-from termux_stt import create_engine
-from termux_stt.engine.hybrid_engine import HybridEngine
-from termux_stt.export.result import Segment, TranscriptResult
+from amv_stt import create_engine
+from amv_stt.engine.hybrid_engine import HybridEngine
+from amv_stt.export.result import Segment, TranscriptResult
 
 
 def test_hybrid_engine_creation():

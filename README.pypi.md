@@ -1,21 +1,21 @@
-# Termux-STT (Python)
+# AMV-STT (Python)
 
-[![PyPI](https://img.shields.io/pypi/v/termux-stt.svg?style=flat-square&color=0369a1)](https://pypi.org/project/termux-stt/)
-[![Python](https://img.shields.io/pypi/pyversions/termux-stt.svg?style=flat-square)](https://pypi.org/project/termux-stt/)
-[![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/termux-stt)
+[![PyPI](https://img.shields.io/pypi/v/amv-stt.svg?style=flat-square&color=0369a1)](https://pypi.org/project/amv-stt/)
+[![Python](https://img.shields.io/pypi/pyversions/amv-stt.svg?style=flat-square)](https://pypi.org/project/amv-stt/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/amv-stt)
 
 > Unified On-Device Speech-to-Text & Neural Multi-Speaker Diarization (PyAnnote 3.0 + CAM++ 192d + TS-VAD Overlap Resolver)
 
 ## Installation
 
 ```bash
-pip install termux-stt
+pip install amv-stt
 ```
 
 ## Quickstart
 
 ```python
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 # 1. Initialize Whisper Engine with Vulkan GPU / CPU Hybrid Acceleration
 engine = create_engine("whisper", model="small", lang="ko", threads=4, split_mode=True)
@@ -38,7 +38,7 @@ Integrates Whisper.cpp (Native Vulkan GPU / NEON CPU) and Sherpa-ONNX with PyAnn
 
 ## Documentation
 - [Official Documentation & API Reference](https://uno-km.vercel.app/lib/stt/)
-- [GitHub Repository](https://github.com/uno-km/termux-stt)
+- [GitHub Repository](https://github.com/uno-km/amv-stt)
 
 ## License
 Apache-2.0 License. Copyright (c) 2026 Eunho Kim (@uno-km).

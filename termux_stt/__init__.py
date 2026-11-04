@@ -1,159 +1,55 @@
-# Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0 OR Commercial-License
+# SPDX-License-Identifier: Apache-2.0
+"""Deprecated alias of :mod:`amv_stt`.
+
+WHAT: ``import termux_stt`` (and ``import termux_stt.<sub>``) keeps working and returns the
+      very same module objects as ``amv_stt``.
+WHY:  the package was renamed from termux-stt to amv-stt in 3.0.0; user code
+      written against the old import name should not break on upgrade.
+HOW:  a meta-path finder maps every ``termux_stt.*`` name to ``amv_stt.*`` and this
+      package replaces itself in ``sys.modules`` with ``amv_stt``.
+
+This alias will be removed in a future major release. Import ``amv_stt`` instead.
 """
-termux-stt - Android on-device STT & Neural Diarization framework for Termux.
+import importlib
+import importlib.abc
+import importlib.util
+import sys
+import warnings
 
-Unified interface for Whisper.cpp (Vulkan GPU/CPU) and Sherpa-ONNX (SenseVoice)
-with neural speaker diarization (PyAnnote 3.0 + CAM++ 192d) and TS-VAD overlap resolution.
+_OLD = "termux_stt"
+_NEW = "amv_stt"
 
-Quick Start
------------
->>> from termux_stt import create_engine
->>> engine = create_engine("whisper", model="small", lang="ko")
->>> result = engine.transcribe("meeting.wav")
->>> print(result.text)
-"""
-
-__version__ = "2.1.0"
-__author__ = 'Eunho Kim (@uno-km)'
-
-
-def create_engine(
-    engine: str = "whisper",
-    *,
-    model: str = None,
-    lang: str = "ko",
-    device: str = "auto",
-    num_speakers: int = 0,
-    threads: int = None,
-    vad: bool = True,
-    vad_threshold: float = 0.5,
-    quantization: str = "q5_1",
-    custom_model_path: str = None,
-    **kwargs,
-):
-    """Create an STT engine instance.
-
-    Parameters
-    ----------
-    engine : str
-        ``"whisper"`` | ``"vosk"`` | ``"sherpa"`` | ``"hybrid"``
-    model : str, optional
-        ``"tiny"`` | ``"base"`` | ``"small"`` | ``"medium"`` | ``"custom"``
-    lang : str
-        ISO 639-1 language code. Default ``"ko"``.
-    num_speakers : int
-        ``0`` = no diarization, ``2+`` = enable speaker diarization.
-    threads : int, optional
-        CPU thread count. ``None`` = auto-detect big-cores.
-    vad : bool
-        Enable Silero-VAD silence filtering. Default ``True``.
-    vad_threshold : float
-        VAD sensitivity (0.0??.0). Default ``0.5``.
-    quantization : str
-        GGML quantization: ``"f16"`` | ``"q8_0"`` | ``"q5_1"`` | ``"q4_0"``.
-    custom_model_path : str, optional
-        Path to a custom fine-tuned model.
-    **kwargs
-        Additional engine-specific options.
-
-    Returns
-    -------
-    Engine
-        A ready-to-use engine instance with ``transcribe()``,
-        ``stream_mic()``, ``diarize()``, and more.
-
-    Examples
-    --------
-    >>> engine = create_engine("whisper", model="base", lang="ko")
-    >>> result = engine.transcribe("meeting.wav")
-
-    >>> engine = create_engine("hybrid", lang="ko", num_speakers=2)
-    >>> result = engine.diarize("interview.wav")
-    """
-    from .engine import EngineRegistry
-
-    return EngineRegistry.get_engine(
-        engine,
-        model=model,
-        lang=lang,
-        device=device,
-        num_speakers=num_speakers,
-        threads=threads,
-        vad=vad,
-        vad_threshold=vad_threshold,
-        quantization=quantization,
-        custom_model_path=custom_model_path,
-        **kwargs,
-    )
-
-
-# Standard Unified Factory Alias
-load = create_engine
-
-
-def transcribe(audio_path: str, model: str = "base", lang: str = "ko", **kwargs):
-    """One-shot direct transcription helper."""
-    engine = load(model=model, lang=lang, **kwargs)
-    return engine.transcribe(audio_path)
-
-
-from .exceptions import (
-    AmevaTermuxError,
-    ErrorCode,
-    ExitCode,
-    TermuxSTTError,
-    PlatformNotSupportedError,
-    ModelNotFoundError,
-    HardwareCompatibilityError,
-    RuntimeNotFoundError,
-    ProvisioningError,
-    AudioProcessingError,
-    InferenceTimeoutError,
-    ClusterConnectionError,
-    ClusterConfigurationError,
+warnings.warn(
+    f"'{_OLD}' was renamed to '{_NEW}'; import '{_NEW}' instead. "
+    "The old name will be removed in a future major release.",
+    DeprecationWarning,
+    stacklevel=2,
 )
-from . import cluster
-from .cluster import (
-    parse_cluster_rpc_spec,
-    verify_rpc_cluster_nodes,
-    verify_rpc_cluster_health,
-)
-from .hardware import detect_hardware, HardwareProfile, resolve_device, is_termux, is_android
-from .downloader import download_model, resolve_model_path, list_models
-
-__all__ = [
-    'create_engine',
-    'load',
-    'transcribe',
-    '__version__',
-    '__author__',
-    'AmevaTermuxError',
-    'ErrorCode',
-    'ExitCode',
-    'TermuxSTTError',
-    'PlatformNotSupportedError',
-    'ModelNotFoundError',
-    'HardwareCompatibilityError',
-    'RuntimeNotFoundError',
-    'ProvisioningError',
-    'AudioProcessingError',
-    'InferenceTimeoutError',
-    'ClusterConnectionError',
-    'ClusterConfigurationError',
-    'cluster',
-    'parse_cluster_rpc_spec',
-    'verify_rpc_cluster_nodes',
-    'verify_rpc_cluster_health',
-    'detect_hardware',
-    'HardwareProfile',
-    'resolve_device',
-    'is_termux',
-    'is_android',
-    'download_model',
-    'resolve_model_path',
-    'list_models',
-]
 
 
+class _AliasLoader(importlib.abc.Loader):
+    def create_module(self, spec):
+        return importlib.import_module(_NEW + spec.name[len(_OLD):])
 
+    def exec_module(self, module):
+        return None
+
+
+class _AliasFinder(importlib.abc.MetaPathFinder):
+    _loader = _AliasLoader()
+
+    def find_spec(self, fullname, path=None, target=None):
+        if not fullname.startswith(_OLD + "."):
+            return None
+        if fullname.endswith(".__main__"):
+            # Let runpy load amv_stt/__main__.py through the normal path finder.
+            return None
+        return importlib.util.spec_from_loader(fullname, self._loader)
+
+
+if not any(getattr(f, "_amv_alias_of", None) == _OLD for f in sys.meta_path):
+    _finder = _AliasFinder()
+    _finder._amv_alias_of = _OLD
+    sys.meta_path.insert(0, _finder)
+
+sys.modules[_OLD] = importlib.import_module(_NEW)

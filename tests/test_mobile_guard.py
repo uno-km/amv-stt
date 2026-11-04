@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 from unittest.mock import MagicMock, patch
 
-from termux_stt.platform.mobile_guard import MobileGuard, wake_lock
+from amv_stt.platform.mobile_guard import MobileGuard, wake_lock
 
 
 def test_mobile_guard_structure():

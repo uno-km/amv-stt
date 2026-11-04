@@ -30,7 +30,7 @@ Integrates Whisper.cpp (Native Vulkan GPU / NEON CPU) and Sherpa-ONNX with PyAnn
 pip install amv-stt
 ```
 ```python
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 # 1. Initialize Whisper Engine with Vulkan GPU / CPU Hybrid Acceleration
 engine = create_engine("whisper", model="small", lang="ko", threads=4, split_mode=True)

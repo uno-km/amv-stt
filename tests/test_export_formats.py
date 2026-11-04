@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
-from termux_stt.export.result import Segment, TranscriptResult
+from amv_stt.export.result import Segment, TranscriptResult
 
 
 def test_srt_format():

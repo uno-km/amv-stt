@@ -7,11 +7,11 @@ import struct
 import unittest
 from unittest.mock import MagicMock, patch
 
-from termux_stt.diarization.online_diarizer import (
+from amv_stt.diarization.online_diarizer import (
     OnlineSpeakerDiarizer,
     OnlineSpeakerSegment,
 )
-from termux_stt.export.result import Segment, TranscriptResult
+from amv_stt.export.result import Segment, TranscriptResult
 
 
 def _generate_pcm_tone(freq_hz: float, duration_sec: float = 1.5, sample_rate: int = 16000, volume: float = 0.5) -> bytes:
@@ -89,12 +89,12 @@ class TestOnlineSpeakerDiarizer(unittest.TestCase):
 class TestHybridStreamMicDiarize(unittest.TestCase):
     """Test suite for HybridEngine stream_mic_diarize integration."""
 
-    @patch("termux_stt.audio.mic.MicCapture.stream_continuous")
+    @patch("amv_stt.audio.mic.MicCapture.stream_continuous")
     def test_stream_mic_diarize_mock(self, mock_mic_stream):
         """Verify that stream_mic_diarize yields valid Segments with speaker labels."""
-        from termux_stt import create_engine
-        from termux_stt.engine.base import EngineConfig
-        from termux_stt.engine.hybrid_engine import HybridEngine
+        from amv_stt import create_engine
+        from amv_stt.engine.base import EngineConfig
+        from amv_stt.engine.hybrid_engine import HybridEngine
 
         # Mock mic yielding 2 audio chunks
         chunk1 = _generate_pcm_tone(freq_hz=350.0, duration_sec=1.5)

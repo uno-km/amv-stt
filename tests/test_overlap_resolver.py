@@ -4,7 +4,7 @@
 
 import numpy as np
 import pytest
-from termux_stt.diarization.overlap_resolver import OverlapResolver
+from amv_stt.diarization.overlap_resolver import OverlapResolver
 
 
 class DummyStream:

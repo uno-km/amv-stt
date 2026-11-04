@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 """
-Official AMEVA Library Documentation Site Generator for termux-stt.
+Official AMEVA Library Documentation Site Generator for amv-stt.
 Aligned with uno-km Library Template Design System, 6-Language i18n, Full API, Live Showcase & Benchmarks.
 """
 import os
@@ -16,15 +16,15 @@ def get_head_meta(title, description):
     <meta name="keywords" content="termux stt, android speech to text, whisper termux, vosk termux, sherpa onnx termux, speaker diarization android, on-device stt, pure python kmeans, mobile transcription, exynos stt, snapdragon stt, zero proot stt">
     <meta name="author" content="Eunho Kim (@uno-km)">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <link rel="canonical" href="https://uno-km.github.io/termux-stt/">
-    <link rel="alternate" type="application/rss+xml" title="termux-stt RSS Feed" href="https://uno-km.github.io/termux-stt/rss.xml">
+    <link rel="canonical" href="https://uno-km.github.io/amv-stt/">
+    <link rel="alternate" type="application/rss+xml" title="amv-stt RSS Feed" href="https://uno-km.github.io/amv-stt/rss.xml">
 
     <!-- Open Graph Metadata -->
     <meta property="og:title" content="{title}">
     <meta property="og:description" content="{description}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://uno-km.github.io/termux-stt/">
-    <meta property="og:site_name" content="termux-stt">
+    <meta property="og:url" content="https://uno-km.github.io/amv-stt/">
+    <meta property="og:site_name" content="amv-stt">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter Card Metadata -->
@@ -37,7 +37,7 @@ def get_head_meta(title, description):
     {{
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "termux-stt",
+      "name": "amv-stt",
       "operatingSystem": "Android Termux (ARM64, aarch64, Samsung Galaxy)",
       "applicationCategory": "DeveloperApplication",
       "offers": {{
@@ -47,7 +47,7 @@ def get_head_meta(title, description):
       }},
       "softwareVersion": "1.0.0",
       "description": "{description}",
-      "url": "https://uno-km.github.io/termux-stt/",
+      "url": "https://uno-km.github.io/amv-stt/",
       "aggregateRating": {{
         "@type": "AggregateRating",
         "ratingValue": "5.0",
@@ -56,9 +56,9 @@ def get_head_meta(title, description):
         "worstRating": "1"
       }},
       "sameAs": [
-        "https://github.com/uno-km/termux-stt",
-        "https://pypi.org/project/termux-stt/",
-        "https://www.npmjs.com/package/termux-stt"
+        "https://github.com/uno-km/amv-stt",
+        "https://pypi.org/project/amv-stt/",
+        "https://www.npmjs.com/package/amv-stt"
       ]
     }}
     </script>
@@ -70,8 +70,8 @@ def get_head_meta(title, description):
 def get_header(active_page):
     return """    <header>
         <a href="index.html" class="header-brand">
-            <img src="favicon.svg" alt="termux-stt Logo">
-            <h1 data-i18n="common.brand">termux-stt</h2>
+            <img src="favicon.svg" alt="amv-stt Logo">
+            <h1 data-i18n="common.brand">amv-stt</h2>
         </a>
         <div class="header-controls">
             <span class="release-tag" data-i18n="common.releaseTag">v1.0.0 (Unified STT)</span>
@@ -85,9 +85,9 @@ def get_header(active_page):
                     <option value="de">🇩🇪 Deutsch</option>
                 </select>
             </div>
-            <a href="https://pypi.org/project/termux-stt/" target="_blank" class="header-btn" data-i18n="common.pypiBtn">PyPI (pip)</a>
-            <a href="https://www.npmjs.com/package/termux-stt" target="_blank" class="header-btn" style="background:#cb3837;color:#fff;" data-i18n="common.npmBtn">npm (Node.js)</a>
-            <a href="https://github.com/uno-km/termux-stt" target="_blank" class="header-btn primary" data-i18n="common.githubBtn">GitHub</a>
+            <a href="https://pypi.org/project/amv-stt/" target="_blank" class="header-btn" data-i18n="common.pypiBtn">PyPI (pip)</a>
+            <a href="https://www.npmjs.com/package/amv-stt" target="_blank" class="header-btn" style="background:#cb3837;color:#fff;" data-i18n="common.npmBtn">npm (Node.js)</a>
+            <a href="https://github.com/uno-km/amv-stt" target="_blank" class="header-btn primary" data-i18n="common.githubBtn">GitHub</a>
         </div>
     </header>"""
 
@@ -138,16 +138,16 @@ def get_sidebar(active_page):
 def get_footer():
     return """    <footer>
         <div style="margin-bottom: 8px; font-size: 0.85em; opacity: 0.85;">
-            <strong>Disclaimer:</strong> termux-stt is an independent open-source project developed for the Android Termux environment and is not officially affiliated with, endorsed by, or sponsored by the Termux project, OpenAI, or any other third party.
+            <strong>Disclaimer:</strong> amv-stt is an independent open-source project developed for the Android Termux environment and is not officially affiliated with, endorsed by, or sponsored by the Termux project, OpenAI, or any other third party.
         </div>
-        <span data-i18n="common.footerText">&copy; 2026 termux-stt Project (uno-km). Released under the Apache License 2.0.</span>
+        <span data-i18n="common.footerText">&copy; 2026 amv-stt Project (uno-km). Released under the Apache License 2.0.</span>
     </footer>"""
 
 def build_index():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("termux-stt - Android On-Device Unified STT Framework", "Unified Android STT framework for Termux. Combines whisper.cpp, vosk, and sherpa-onnx with built-in pure-Python speaker diarization.")}
+{get_head_meta("amv-stt - Android On-Device Unified STT Framework", "Unified Android STT framework for Termux. Combines whisper.cpp, vosk, and sherpa-onnx with built-in pure-Python speaker diarization.")}
 </head>
 <body>
 {get_header("index.html")}
@@ -158,10 +158,10 @@ def build_index():
             <p class="subtitle" data-i18n="home.subtitle">Whisper.cpp, Vosk, and Sherpa-ONNX unified with Speaker Diarization and 0 external ML dependencies on Termux.</p>
 
                                                 <div class="badges-bar" style="display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0;">
-                <a href="https://pypi.org/project/termux-stt/" target="_blank"><img src="https://img.shields.io/pypi/v/termux-stt.svg?style=flat-square&color=blue" alt="PyPI Version"></a>
-                <a href="https://pypi.org/project/termux-stt/" target="_blank"><img src="https://img.shields.io/badge/PyPI%20Downloads-active-0088ff?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Downloads"></a>
-                <a href="https://www.npmjs.com/package/termux-stt" target="_blank"><img src="https://img.shields.io/npm/v/termux-stt.svg?style=flat-square&color=red" alt="npm Version"></a>
-                <a href="https://www.npmjs.com/package/termux-stt" target="_blank"><img src="https://img.shields.io/badge/npm%20Downloads-active-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Downloads"></a>
+                <a href="https://pypi.org/project/amv-stt/" target="_blank"><img src="https://img.shields.io/pypi/v/amv-stt.svg?style=flat-square&color=blue" alt="PyPI Version"></a>
+                <a href="https://pypi.org/project/amv-stt/" target="_blank"><img src="https://img.shields.io/badge/PyPI%20Downloads-active-0088ff?style=flat-square&logo=pypi&logoColor=white" alt="PyPI Downloads"></a>
+                <a href="https://www.npmjs.com/package/amv-stt" target="_blank"><img src="https://img.shields.io/npm/v/amv-stt.svg?style=flat-square&color=red" alt="npm Version"></a>
+                <a href="https://www.npmjs.com/package/amv-stt" target="_blank"><img src="https://img.shields.io/badge/npm%20Downloads-active-cb3837?style=flat-square&logo=npm&logoColor=white" alt="npm Downloads"></a>
                 <img src="https://img.shields.io/badge/Python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python Version">
                 <img src="https://img.shields.io/badge/Node.js-16%20%7C%2018%20%7C%2020%20%7C%2022-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node Version">
                 <img src="https://img.shields.io/badge/Platform-Android%20Termux%20(ARM64)-00887A?style=flat-square&logo=android&logoColor=white" alt="Platform">
@@ -181,9 +181,9 @@ def build_index():
                 <p data-i18n="home.quickInstallDesc">Select your runtime and run the 1-line installation command in Termux:</p>
                 <div style="margin-top: 12px;">
                     <h4 style="margin: 8px 0 4px 0; color: #0055cc;">🐍 Python Edition (PyPI):</h4>
-                    <pre><code>pip install termux-stt && termux-stt-install</code></pre>
+                    <pre><code>pip install amv-stt && amv-stt-install</code></pre>
                     <h4 style="margin: 14px 0 4px 0; color: #cb3837;">☕ Node.js / TypeScript Edition (npm):</h4>
-                    <pre><code>npm install termux-stt && npx termux-stt install</code></pre>
+                    <pre><code>npm install amv-stt && npx amv-stt install</code></pre>
                 </div>
             </div>
 
@@ -195,21 +195,21 @@ def build_index():
                     <button class="tab-btn" data-tab="diar-ex">Speaker Diarization</button>
                 </div>
                 <div class="tab-content active" data-tab-content="py-ex">
-                    <pre><code>from termux_stt import create_engine
+                    <pre><code>from amv_stt import create_engine
 
 engine = create_engine("whisper", model="base", lang="ko")
 result = engine.transcribe("meeting.wav")
 print(result.text)</code></pre>
                 </div>
                 <div class="tab-content" data-tab-content="js-ex">
-                    <pre><code>const {{ createEngine }} = require("termux-stt");
+                    <pre><code>const {{ createEngine }} = require("amv-stt");
 
 const engine = createEngine("whisper", {{ model: "base", lang: "ko" }});
 const result = await engine.transcribe("meeting.wav");
 console.log(result.text);</code></pre>
                 </div>
                 <div class="tab-content" data-tab-content="diar-ex">
-                    <pre><code>from termux_stt import create_engine
+                    <pre><code>from amv_stt import create_engine
 
 # Hybrid Pipeline: Vosk X-Vector + Whisper STT
 engine = create_engine("hybrid", lang="ko", num_speakers=2)
@@ -294,23 +294,23 @@ for seg in result.segments:
                 </thead>
                 <tbody>
                     <tr>
-                        <td>🎙️ <strong>termux-stt</strong></td>
-                        <td><a href="https://pypi.org/project/termux-stt/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/termux-stt" target="_blank">npm</a></td>
+                        <td>🎙️ <strong>amv-stt</strong></td>
+                        <td><a href="https://pypi.org/project/amv-stt/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/amv-stt" target="_blank">npm</a></td>
                         <td>Unified STT + Pure-Python 128d X-Vector Speaker Diarization</td>
                     </tr>
                     <tr>
-                        <td>🎨 <strong>termux-diffusion</strong></td>
-                        <td><a href="https://pypi.org/project/termux-diffusion/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/termux-diffusion" target="_blank">npm</a></td>
+                        <td>🎨 <strong>amv-diffusion</strong></td>
+                        <td><a href="https://pypi.org/project/amv-diffusion/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/amv-diffusion" target="_blank">npm</a></td>
                         <td>On-Device Stable Diffusion Image Generation (ARM NEON)</td>
                     </tr>
                     <tr>
-                        <td>🌐 <strong>termux-playwright</strong></td>
-                        <td><a href="https://pypi.org/project/termux-playwright/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/termux-playwright" target="_blank">npm</a></td>
+                        <td>🌐 <strong>amv-playwright</strong></td>
+                        <td><a href="https://pypi.org/project/amv-playwright/" target="_blank">PyPI</a> • <a href="https://www.npmjs.com/package/amv-playwright" target="_blank">npm</a></td>
                         <td>Native Headless Chromium Automation &amp; Scraping (Zero PRoot)</td>
                     </tr>
                     <tr>
-                        <td>🧠 <strong>termux-train</strong></td>
-                        <td><a href="https://github.com/uno-km/termux-train" target="_blank">GitHub</a></td>
+                        <td>🧠 <strong>amv-train</strong></td>
+                        <td><a href="https://github.com/uno-km/amv-train" target="_blank">GitHub</a></td>
                         <td>Pure C++ Autograd Backprop Neural Training &amp; LoRA on Android</td>
                     </tr>
                     <tr>
@@ -335,7 +335,7 @@ def build_showcase():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Live Audio Showcase - termux-stt", "Listen to authentic speech audio and view live on-device speech-to-text transcription results, timestamps, and SRT subtitles.")}
+{get_head_meta("Live Audio Showcase - amv-stt", "Listen to authentic speech audio and view live on-device speech-to-text transcription results, timestamps, and SRT subtitles.")}
 </head>
 <body>
 {get_header("showcase.html")}
@@ -343,7 +343,7 @@ def build_showcase():
 {get_sidebar("showcase.html")}
         <main class="content">
             <h2>Live Audio Showcase &amp; Playback</h2>
-            <p class="subtitle">Interactive speech playback and empirical transcription results generated natively on-device by termux-stt.</p>
+            <p class="subtitle">Interactive speech playback and empirical transcription results generated natively on-device by amv-stt.</p>
 
             <div class="alert alert-success">
                 <strong>⚡ Verified Empirical Run:</strong> Audio duration: <strong>37.91s</strong> • Inference Engine: <strong>whisper.cpp Base</strong> • Elapsed Time: <strong>32.79s</strong> (RTF: <strong>0.865x</strong>) • Sentence Repetition Rate: <strong>0%</strong>.
@@ -519,10 +519,10 @@ of the brothels.</code></pre>
 
             <h2>4. How To Run This on Your Android Phone (3 Lines)</h2>
             <pre><code># 1. Install via Termux
-pip install termux-stt
+pip install amv-stt
 
 # 2. In your Python script or REPL:
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 engine = create_engine("whisper", model="base", lang="en")
 result = engine.transcribe("speech.wav")
@@ -572,7 +572,7 @@ def build_installation():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Installation Guide - termux-stt", "Complete installation guide for termux-stt on Android Termux. Python pip, Node.js npm, and engine build scripts.")}
+{get_head_meta("Installation Guide - amv-stt", "Complete installation guide for amv-stt on Android Termux. Python pip, Node.js npm, and engine build scripts.")}
 </head>
 <body>
 {get_header("installation.html")}
@@ -580,7 +580,7 @@ def build_installation():
 {get_sidebar("installation.html")}
         <main class="content">
             <h2>Installation Guide</h2>
-            <p class="subtitle">Setup termux-stt in Android Termux environment with zero compilation headaches.</p>
+            <p class="subtitle">Setup amv-stt in Android Termux environment with zero compilation headaches.</p>
 
             <h2>Prerequisites in Termux</h2>
             <pre><code># Update Termux packages
@@ -598,18 +598,18 @@ pkg install -y python ffmpeg git cmake make clang libandroid-wordexp</code></pre
                 </div>
                 <div class="tab-content active" data-tab-content="pip-inst">
                     <pre><code># Install from PyPI
-pip install termux-stt
+pip install amv-stt
 
 # Run automated engine setup
-termux-stt-install</code></pre>
+amv-stt-install</code></pre>
                 </div>
                 <div class="tab-content" data-tab-content="npm-inst">
                     <pre><code># Install globally or locally
-npm install -g termux-stt</code></pre>
+npm install -g amv-stt</code></pre>
                 </div>
                 <div class="tab-content" data-tab-content="src-inst">
-                    <pre><code>git clone https://github.com/uno-km/termux-stt.git
-cd termux-stt
+                    <pre><code>git clone https://github.com/uno-km/amv-stt.git
+cd amv-stt
 pip install -e .
 bash scripts/install_whisper_cpp.sh</code></pre>
                 </div>
@@ -624,7 +624,7 @@ bash scripts/install_whisper_cpp.sh</code></pre>
 
             <h2>Verification</h2>
             <pre><code># Run built-in system diagnostics
-termux-stt doctor</code></pre>
+amv-stt doctor</code></pre>
         </main>
     </div>
 {get_footer()}
@@ -635,7 +635,7 @@ def build_quickstart():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Quickstart & Recipes - termux-stt", "Practical recipes for file transcription, real-time mic streaming, and speaker diarization in termux-stt.")}
+{get_head_meta("Quickstart & Recipes - amv-stt", "Practical recipes for file transcription, real-time mic streaming, and speaker diarization in amv-stt.")}
 </head>
 <body>
 {get_header("quickstart.html")}
@@ -646,7 +646,7 @@ def build_quickstart():
             <p class="subtitle">Production-ready code snippets for common audio transcription workflows.</p>
 
             <h2>Recipe 1: Simple File Transcription</h2>
-            <pre><code>from termux_stt import create_engine
+            <pre><code>from amv_stt import create_engine
 
 # Initialize Whisper engine
 engine = create_engine("whisper", model="base", lang="ko")
@@ -659,7 +659,7 @@ print("Language:", result.language)
 print("Duration:", result.duration)</code></pre>
 
             <h2>Recipe 2: Realtime Microphone Streaming</h2>
-            <pre><code>from termux_stt import create_engine
+            <pre><code>from amv_stt import create_engine
 
 engine = create_engine("whisper", model="tiny", lang="ko")
 
@@ -668,7 +668,7 @@ for segment in engine.stream_mic(duration=30.0):
     print(f"[{{segment.start:.1f}}s - {{segment.end:.1f}}s] {{segment.text}}")</code></pre>
 
             <h2>Recipe 3: Speaker Diarization (Meeting Minutes)</h2>
-            <pre><code>from termux_stt import create_engine
+            <pre><code>from amv_stt import create_engine
 
 # Hybrid engine automatically clusters 128d X-Vectors
 engine = create_engine("hybrid", lang="ko", num_speakers=2)
@@ -687,7 +687,7 @@ with open("meeting.rttm", "w", encoding="utf-8") as f:
             <h2>Recipe 4: Batch Processing Directory</h2>
             <pre><code>import os
 from pathlib import Path
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 engine = create_engine("whisper", model="base", lang="ko")
 audio_dir = Path("./recordings")
@@ -708,7 +708,7 @@ def build_models():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Model Hub & Registry - termux-stt", "Supported GGML, Vosk, and Sherpa models, quantization levels, and auto-download specifications.")}
+{get_head_meta("Model Hub & Registry - amv-stt", "Supported GGML, Vosk, and Sherpa models, quantization levels, and auto-download specifications.")}
 </head>
 <body>
 {get_header("models.html")}
@@ -826,13 +826,13 @@ def build_models():
 
             <h2>CLI Model Management</h2>
             <pre><code># List installed models
-termux-stt models list
+amv-stt models list
 
 # Download a specific model
-termux-stt models download whisper-medium
+amv-stt models download whisper-medium
 
 # Remove a cached model
-termux-stt models remove whisper-small</code></pre>
+amv-stt models remove whisper-small</code></pre>
         </main>
     </div>
 {get_footer()}
@@ -843,7 +843,7 @@ def build_advanced_params():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Advanced Parameters - termux-stt", "Fine-grained configuration parameters, VAD tuning, thread allocation, and memory management.")}
+{get_head_meta("Advanced Parameters - amv-stt", "Fine-grained configuration parameters, VAD tuning, thread allocation, and memory management.")}
 </head>
 <body>
 {get_header("advanced-parameters.html")}
@@ -916,8 +916,8 @@ def build_advanced_params():
             </table>
 
             <h2>Hardware Pinning &amp; Big-Cores</h2>
-            <p>Modern mobile SoCs (Exynos, Snapdragon, Dimensity) use big.LITTLE architectures. termux-stt automatically binds inference to high-performance Big cores (e.g., Cortex-A78) for maximum RTF.</p>
-            <pre><code>from termux_stt.platform.hardware import detect_hardware, get_optimal_threads
+            <p>Modern mobile SoCs (Exynos, Snapdragon, Dimensity) use big.LITTLE architectures. amv-stt automatically binds inference to high-performance Big cores (e.g., Cortex-A78) for maximum RTF.</p>
+            <pre><code>from amv_stt.platform.hardware import detect_hardware, get_optimal_threads
 
 info = detect_hardware()
 print("CPU:", info.cpu_model)
@@ -934,7 +934,7 @@ def build_api_reference():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("100% Full API Reference - termux-stt", "Complete API reference for all classes, functions, and data structures in termux-stt.")}
+{get_head_meta("100% Full API Reference - amv-stt", "Complete API reference for all classes, functions, and data structures in amv-stt.")}
 </head>
 <body>
 {get_header("api-reference.html")}
@@ -995,7 +995,7 @@ class DiarizedResult(TranscriptResult):
 
             <h2>Clustering: <code>KMeans</code> &amp; <code>cosine_similarity</code></h2>
             <pre><code># Pure Python Math - Zero ML dependencies
-from termux_stt.diarization.clustering import KMeans, cosine_similarity, euclidean_distance
+from amv_stt.diarization.clustering import KMeans, cosine_similarity, euclidean_distance
 
 sim = cosine_similarity(vec_a, vec_b)
 kmeans = KMeans(n_clusters=2, seed=42)
@@ -1011,7 +1011,7 @@ def build_benchmarks():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Benchmarks & Hardware Profile - termux-stt", "Galaxy A35 Exynos 1380 empirical benchmarks, RTF, RAM usage, and diarization accuracy.")}
+{get_head_meta("Benchmarks & Hardware Profile - amv-stt", "Galaxy A35 Exynos 1380 empirical benchmarks, RTF, RAM usage, and diarization accuracy.")}
 </head>
 <body>
 {get_header("benchmarks.html")}
@@ -1101,7 +1101,7 @@ def build_versions():
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{get_head_meta("Version Archive & Release Notes - termux-stt", "Changelog and release notes for termux-stt framework.")}
+{get_head_meta("Version Archive & Release Notes - amv-stt", "Changelog and release notes for amv-stt framework.")}
 </head>
 <body>
 {get_header("versions.html")}
@@ -1109,7 +1109,7 @@ def build_versions():
 {get_sidebar("versions.html")}
         <main class="content">
             <h2>Version Archive & Official Changelog</h2>
-            <p class="subtitle">Complete release history and upgrade specifications for termux-stt.</p>
+            <p class="subtitle">Complete release history and upgrade specifications for amv-stt.</p>
 
             <h2>v1.0.9 (Current Stable Release) - 2026-08-26</h2>
             <ul>
@@ -1146,7 +1146,7 @@ def build_versions():
                 <li><strong>Official JFK 60s Sample Audio:</strong> Integrated clean 16kHz Mono PCM sample (<code>samples/jfk_1min.wav</code>).</li>
                 <li><strong>Zero-Subprocess Wave Parsing:</strong> Pure Python <code>wave</code> direct parser bypassing FFmpeg subprocessing.</li>
                 <li><strong>Bionic Dynamic Linker Defense:</strong> Packaged <code>libbluray</code> and <code>libxml2</code> in automated installer.</li>
-                <li><strong>1-Click Installer CLI:</strong> Registered <code>termux-stt install</code> command.</li>
+                <li><strong>1-Click Installer CLI:</strong> Registered <code>amv-stt install</code> command.</li>
                 <li><strong>Dual-Engine Monorepo Packaging:</strong> Full root <code>package.json</code> support for <code>npm install -g git+...</code>.</li>
             </ul>
 
@@ -1167,7 +1167,7 @@ def build_versions():
 </html>"""
 
 def build_ai_and_seo_files():
-    llms_txt = """# termux-stt
+    llms_txt = """# amv-stt
 > Android On-Device Unified STT Framework for Termux
 
 ## Core Features
@@ -1175,11 +1175,11 @@ def build_ai_and_seo_files():
 - Built-in speaker diarization via pure-Python K-Means and Vosk 128d X-Vectors
 - Zero external ML dependencies (no numpy, no sklearn, no torch)
 - Subprocess crash isolation and Android mobile safeguards (WakeLock, Doze bypass)
-- Live Audio Showcase: https://uno-km.github.io/termux-stt/showcase.html
+- Live Audio Showcase: https://uno-km.github.io/amv-stt/showcase.html
 
 ## Python Quickstart (3 Lines)
 ```python
-from termux_stt import create_engine
+from amv_stt import create_engine
 
 # STT only
 engine = create_engine("whisper", model="base", lang="en")
@@ -1195,17 +1195,17 @@ for seg in result.segments:
 
 ## Node.js Quickstart
 ```javascript
-const { createEngine } = require("termux-stt");
+const { createEngine } = require("amv-stt");
 const engine = createEngine("whisper", { model: "base", lang: "ko" });
 const result = await engine.transcribe("audio.wav");
 console.log(result.text);
 ```
 """
 
-    llms_full_txt = """# termux-stt - Full Architecture & API Specification
+    llms_full_txt = """# amv-stt - Full Architecture & API Specification
 
 ## 1. Overview
-termux-stt is an on-device Speech-to-Text (STT) and Speaker Diarization framework engineered specifically for the Android Termux environment.
+amv-stt is an on-device Speech-to-Text (STT) and Speaker Diarization framework engineered specifically for the Android Termux environment.
 
 ## 2. Supported Engines
 - whisper.cpp: High accuracy GGML-quantized STT
@@ -1221,20 +1221,20 @@ Clustering and similarity calculation are implemented in pure Python to eliminat
 Allow: /
 Crawl-delay: 0
 
-Sitemap: https://uno-km.github.io/termux-stt/sitemap.xml
+Sitemap: https://uno-km.github.io/amv-stt/sitemap.xml
 """
 
     sitemap_xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://uno-km.github.io/termux-stt/index.html</loc><priority>1.0</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/showcase.html</loc><priority>1.0</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/installation.html</loc><priority>0.9</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/quickstart.html</loc><priority>0.9</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/models.html</loc><priority>0.8</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/advanced-parameters.html</loc><priority>0.8</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/api-reference.html</loc><priority>0.8</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/benchmarks.html</loc><priority>0.8</priority></url>
-  <url><loc>https://uno-km.github.io/termux-stt/versions.html</loc><priority>0.7</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/index.html</loc><priority>1.0</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/showcase.html</loc><priority>1.0</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/installation.html</loc><priority>0.9</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/quickstart.html</loc><priority>0.9</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/models.html</loc><priority>0.8</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/advanced-parameters.html</loc><priority>0.8</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/api-reference.html</loc><priority>0.8</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/benchmarks.html</loc><priority>0.8</priority></url>
+  <url><loc>https://uno-km.github.io/amv-stt/versions.html</loc><priority>0.7</priority></url>
 </urlset>
 """
 
@@ -1242,17 +1242,17 @@ Sitemap: https://uno-km.github.io/termux-stt/sitemap.xml
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://uno-km.github.io/termux-stt/index.html</loc>
+    <loc>https://uno-km.github.io/amv-stt/index.html</loc>
     <image:image>
-      <image:loc>https://uno-km.github.io/termux-stt/favicon.svg</image:loc>
-      <image:title>termux-stt Logo</image:title>
+      <image:loc>https://uno-km.github.io/amv-stt/favicon.svg</image:loc>
+      <image:title>amv-stt Logo</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://uno-km.github.io/termux-stt/showcase.html</loc>
+    <loc>https://uno-km.github.io/amv-stt/showcase.html</loc>
     <image:image>
-      <image:loc>https://uno-km.github.io/termux-stt/favicon.svg</image:loc>
-      <image:title>termux-stt Live Audio Showcase</image:title>
+      <image:loc>https://uno-km.github.io/amv-stt/favicon.svg</image:loc>
+      <image:title>amv-stt Live Audio Showcase</image:title>
     </image:image>
   </url>
 </urlset>
@@ -1261,12 +1261,12 @@ Sitemap: https://uno-km.github.io/termux-stt/sitemap.xml
     rss_xml = """<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
 <channel>
-  <title>termux-stt Release Feed</title>
-  <link>https://uno-km.github.io/termux-stt/</link>
+  <title>amv-stt Release Feed</title>
+  <link>https://uno-km.github.io/amv-stt/</link>
   <description>Android on-device STT framework for Termux</description>
   <item>
-    <title>termux-stt v1.0.0 Released with Live Showcase</title>
-    <link>https://uno-km.github.io/termux-stt/showcase.html</link>
+    <title>amv-stt v1.0.0 Released with Live Showcase</title>
+    <link>https://uno-km.github.io/amv-stt/showcase.html</link>
     <description>Unified STT with whisper.cpp, vosk, and sherpa-onnx on Android Termux with interactive live audio showcase.</description>
     <pubDate>Thu, 20 Aug 2026 00:00:00 GMT</pubDate>
   </item>

@@ -7,7 +7,7 @@ if (window.i18nManager) {
   window.i18nManager.registerTranslations({
   "en": {
     "common": {
-      "brand": "Termux-STT",
+      "brand": "AMV-STT",
       "releaseTag": "v1.1.0",
       "pkgBtn": "pip / npm",
       "pypiBtn": "PyPI",
@@ -33,7 +33,7 @@ if (window.i18nManager) {
   },
   "ko": {
     "common": {
-      "brand": "Termux-STT",
+      "brand": "AMV-STT",
       "releaseTag": "v1.1.0",
       "pkgBtn": "패키지 (pip / npm)",
       "pypiBtn": "PyPI 패키지",

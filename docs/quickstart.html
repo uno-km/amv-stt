@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quickstart & Execution Recipes | Termux-STT</title>
+  <title>Quickstart & Execution Recipes | AMV-STT</title>
   <meta name="description" content="Integrates Whisper.cpp, Vosk, and Sherpa-ONNX with a closed-form pure-Python 128-dimensional X-Vector clustering algorithm that operates in under 80MB RAM with zero cloud egress.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="assets/style.css">
@@ -14,16 +14,16 @@
 <body>
   <header>
     <a href="index.html" class="header-brand">
-      <img src="favicon.svg" alt="Termux-STT Logo">
-      <h1 data-i18n="common.brand">Termux-STT</h1>
+      <img src="favicon.svg" alt="AMV-STT Logo">
+      <h1 data-i18n="common.brand">AMV-STT</h1>
     </a>
     <div class="header-controls">
       <span class="release-tag" data-i18n="common.releaseTag">v1.1.0</span>
       <div class="lang-selector-wrapper"></div>
       <a href="/foundation/index.html" class="header-btn" style="border-color:#2563eb;color:#2563eb;font-weight:600;" data-i18n="common.foundationBtn">Foundation</a>
-      <a href="https://pypi.org/project/termux-stt/" target="_blank" class="header-btn" title="PyPI: termux-stt | npm: termux-stt" data-i18n="common.pkgBtn">pip / npm</a>
+      <a href="https://pypi.org/project/amv-stt/" target="_blank" class="header-btn" title="PyPI: amv-stt | npm: amv-stt" data-i18n="common.pkgBtn">pip / npm</a>
       <a href="https://github.com/sponsors/uno-km" target="_blank" class="header-btn" style="border-color: #ea4aaa; color: #ea4aaa; font-weight: 700;">Sponsor</a>
-      <a href="https://github.com/uno-km/termux-stt" target="_blank" class="header-btn primary" data-i18n="common.githubBtn">GitHub</a>
+      <a href="https://github.com/uno-km/amv-stt" target="_blank" class="header-btn primary" data-i18n="common.githubBtn">GitHub</a>
       <a href="/" class="header-btn" style="border-color:#004499;color:#004499;font-weight:600;" data-i18n="common.founderBtn">Founder CV</a>
     </div>
   </header>
@@ -47,12 +47,12 @@
     <ul>
       <li><a href="/lib/sentinel/">AMEVA-Sentinel (Security SDK)</a></li>
       <li><a href="/lib/mcp/">AMEVA-MCP-Hub (Polyglot WASM)</a></li>
-      <li><a href="/lib/aichain/">Termux-AIChain (Zero-Dep Agent)</a></li>
-      <li><a href="/lib/bitnet/">Termux-BitNet (1.58-bit LLM)</a></li>
-      <li><a href="/lib/diffusion/">Termux-Diffusion (Image AI)</a></li>
-      <li><a href="/lib/playwright/">Termux-Playwright (Automation)</a></li>
-      <li><a href="/lib/stt/" class="active">Termux-STT (Voice STT)</a></li>
-      <li><a href="/lib/train/">Termux-Train (LoRA Engine)</a></li>
+      <li><a href="/lib/aichain/">AMV-AIChain (Zero-Dep Agent)</a></li>
+      <li><a href="/lib/bitnet/">AMV-BitNet (1.58-bit LLM)</a></li>
+      <li><a href="/lib/diffusion/">AMV-Diffusion (Image AI)</a></li>
+      <li><a href="/lib/playwright/">AMV-Playwright (Automation)</a></li>
+      <li><a href="/lib/stt/" class="active">AMV-STT (Voice STT)</a></li>
+      <li><a href="/lib/train/">AMV-Train (LoRA Engine)</a></li>
       <li><a href="/lib/forge/">AMEVA-Forge (WebGPU Autograd)</a></li>
       <li><a href="https://ameva-workstation-web-core.vercel.app/" target="_blank">AMEVA Workstation (Web App)</a></li>
     </ul>
@@ -71,22 +71,22 @@
       <p class="subtitle">Standard usage patterns and rapid prototyping code</p>
       <div class="alert alert-tip">
   <span class="alert-title">Included 60.00s JFK Sample Audio</span>
-  <p><code>termux-stt</code> packages John F. Kennedy's 1961 Inaugural Address (<code>samples/jfk_1min.wav</code>, 16kHz Mono PCM) for instant out-of-the-box verification!</p>
+  <p><code>amv-stt</code> packages John F. Kennedy's 1961 Inaugural Address (<code>samples/jfk_1min.wav</code>, 16kHz Mono PCM) for instant out-of-the-box verification!</p>
 </div>
 
 <h3>Recipe 1: 1-Line Subtitle Transcription (SRT / WebVTT / JSON)</h3>
 <pre><code># 1. Transcribe audio and export to synchronized SRT subtitles
-termux-stt transcribe samples/jfk_1min.wav --format srt > subtitles.srt
+amv-stt transcribe samples/jfk_1min.wav --format srt > subtitles.srt
 
 # 2. Export directly to WebVTT for HTML5 video players
-termux-stt transcribe samples/jfk_1min.wav --format vtt > subtitles.vtt
+amv-stt transcribe samples/jfk_1min.wav --format vtt > subtitles.vtt
 
 # 3. Export to structured JSON for data pipelines
-termux-stt transcribe samples/jfk_1min.wav --format json > output.json</code></pre>
+amv-stt transcribe samples/jfk_1min.wav --format json > output.json</code></pre>
 
 <h3>Recipe 2: 128d Speaker Diarization ("Who Spoke When?")</h3>
 <p>Run high-precision 2-speaker diarization using pure Python K-Means clustering without PyTorch:</p>
-<pre><code>termux-stt diarize samples/jfk_1min.wav --speakers 2 --format text</code></pre>
+<pre><code>amv-stt diarize samples/jfk_1min.wav --speakers 2 --format text</code></pre>
 <p><strong>Sample Output:</strong></p>
 <pre><code>[Speaker 0] Vice President Johnson, Mr. Speaker, Mr. Chief Justice, President Eisenhower...
 [Speaker 0] Nixon, President Truman, Reverend clergy, fellow citizens...
@@ -95,18 +95,18 @@ termux-stt transcribe samples/jfk_1min.wav --format json > output.json</code></p
 <h3>Recipe 3: Real-Time Microphone Streaming</h3>
 <p>Speak directly into your smartphone microphone with low latency and real-time Silero-VAD silence filtering:</p>
 <pre><code># CLI real-time listener (Press Ctrl+C to terminate)
-termux-stt listen --engine whisper --model tiny --lang ko</code></pre>
+amv-stt listen --engine whisper --model tiny --lang ko</code></pre>
 
 <h3>Recipe 4: High-Precision Domain Prompting & Translation</h3>
 <pre><code># Provide context prompt hints for specialized medical/technical vocabularies and translate to English
-termux-stt transcribe meeting.wav \
+amv-stt transcribe meeting.wav \
   --model small \
   --prompt "AMEVA-Forge, WebGPU, ARM NEON, Bionic libc" \
   --translate \
   --format srt</code></pre>
 
 <h3>Recipe 5: Programmatic Python SDK Integration</h3>
-<pre><code>from termux_stt import create_engine
+<pre><code>from amv_stt import create_engine
 
 # 1. Initialize Engine with optimal threads
 engine = create_engine("whisper", model="base", lang="en", threads=4)
@@ -119,7 +119,7 @@ print(f"Detected Duration: {result.duration:.2f}s")
 print("SRT Block:\n", result.to_srt())</code></pre>
 
 <h3>Recipe 6: Programmatic Node.js / TypeScript API</h3>
-<pre><code>const { createEngine } = require("termux-stt");
+<pre><code>const { createEngine } = require("amv-stt");
 
 async function transcribeAudio() {
   const engine = createEngine("whisper", { model: "tiny", lang: "en", threads: 4 });

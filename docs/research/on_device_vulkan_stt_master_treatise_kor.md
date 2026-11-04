@@ -325,7 +325,7 @@ ggml_vulkan: 0 = Adreno (TM) 730 | uma: 1 | fp16: 1
 
 ```python
 def exterminate_sync(ssh, dev_id):
-    kill_cmd = "pkill -9 -f 'whisper|termux-stt' 2>/dev/null; sleep 1"
+    kill_cmd = "pkill -9 -f 'whisper|amv-stt' 2>/dev/null; sleep 1"
     _, stdout, _ = ssh.exec_command(kill_cmd)
     stdout.channel.recv_exit_status()  # 동기 배리어
 ```
