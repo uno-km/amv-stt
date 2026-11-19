@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-stt"
-version = "3.0.0"
+version = "3.0.1"
 description = "On-device Speech-to-Text & Neural Diarization framework for Android Termux (Whisper.cpp Vulkan GPU & Sherpa-ONNX)"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -86,8 +86,8 @@ amv-stt = "amv_stt.adapter:create_adapter"
 
 
 [project.urls]
-Homepage = "https://uno-km.vercel.app/lib/stt/"
-Documentation = "https://uno-km.vercel.app/lib/stt/"
+Homepage = "https://ameva.pro/lib/stt/"
+Documentation = "https://ameva.pro/lib/stt/"
 Repository = "https://github.com/uno-km/amv-stt"
 Issues = "https://github.com/uno-km/amv-stt/issues"
 

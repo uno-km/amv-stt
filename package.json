@@ -1,6 +1,6 @@
 {
   "name": "amv-stt",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "On-device Speech-to-Text & neural speaker diarization framework for Android Termux (Whisper Vulkan GPU & Sherpa-ONNX)",
   "main": "index.js",
   "types": "index.d.ts",
@@ -76,7 +76,7 @@
   "bugs": {
     "url": "https://github.com/uno-km/amv-stt/issues"
   },
-  "homepage": "https://uno-km.vercel.app/lib/stt/",
+  "homepage": "https://ameva.pro/lib/stt/",
   "dependencies": {
     "@ameva/runtime": ">=2.0.0"
   },

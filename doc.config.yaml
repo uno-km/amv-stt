@@ -6,8 +6,8 @@ release_name: Neural Multi-Speaker Diarization & Concurrent GPU/CPU Pipeline
 license: Apache-2.0
 platform: Android ARM64 / Termux Bionic
 github_repo_url: https://github.com/uno-km/amv-stt
-homepage_url: https://uno-km.vercel.app/lib/stt/
-doc_url: https://uno-km.vercel.app/lib/stt/
+homepage_url: https://ameva.pro/lib/stt/
+doc_url: https://ameva.pro/lib/stt/
 tagline_en: Unified On-Device Speech-to-Text & Neural Multi-Speaker Diarization (PyAnnote 3.0 + CAM++ 192d + TS-VAD Overlap Resolver)
 tagline_ko: 디바이스 리소스를 활용한 통합 온디바이스 음성인식(STT) 및 차세대 신경망 화자 분리(PyAnnote 3.0 + CAM++ 192d + TS-VAD) 프레임워크
 quick_install_cmd: 'pip install --upgrade amv-stt && amv-stt install

@@ -4,7 +4,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="amv-stt",
-    version="1.5.0",
+    version="3.0.1",
     description="Android on-device STT framework for Termux - whisper.cpp, vosk, sherpa-onnx unified",
     author="Eunho Kim (@uno-km)",
     packages=find_packages(),
