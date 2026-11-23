@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "amv-stt"
-version = "3.0.1"
+version = "3.0.2"
 description = "On-device Speech-to-Text & Neural Diarization framework for Android Termux (Whisper.cpp Vulkan GPU & Sherpa-ONNX)"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -53,7 +53,7 @@ keywords = [
   "amv-tts",
   "amv-llamacpp",
   "amv-diffusion",
-  "ameva-runtime",
+  "amv-runtime",
   "ggml",
   "quantization",
   "bionic-libc",
@@ -73,8 +73,8 @@ dependencies = ["cffi>=1.15.0", "srt>=3.5.0"]
 # To enable GPU: pip install https://github.com/uno-km/ameva-device-sdk/releases/download/v0.2.0/ameva_device_sdk-0.2.0-py3-none-any.whl
 
 [project.optional-dependencies]
-gpu = ["ameva-runtime>=2.0.0"]
-# component = ["ameva-component-sdk>=0.1.0,<2.0"]
+gpu = ["amv-runtime>=2.9.0"]
+# component = ["amv-component-sdk>=0.1.0,<2.0"]
 dev = ["pytest", "ruff", "mypy"]
 
 [project.scripts]
