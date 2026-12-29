@@ -13,8 +13,9 @@ from amv_stt.engine.whisper_engine import WhisperEngine
 from amv_stt.cli.main import _run_cli
 
 
-def test_cli_stt_rpc_and_tensor_split_args(tmp_path):
+def test_cli_stt_rpc_and_tensor_split_args(tmp_path, monkeypatch):
     """Verify CLI parses --rpc and -ts flags for transcribe subcommand and forwards them."""
+    monkeypatch.setattr("amv_stt.models.hub.ModelHub.ensure_model", lambda engine, model: "model.bin")  # no download
     dummy_wav = tmp_path / "test.wav"
     dummy_wav.write_bytes(b"RIFF" + b"\x00" * 36 + b"data" + b"\x00" * 16)
 

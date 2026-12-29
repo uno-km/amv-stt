@@ -64,6 +64,7 @@ def test_hybrid_diarize_mocked_neural_components(monkeypatch):
 
 
 def test_hybrid_diarize_failure_raises_when_fallback_disabled(monkeypatch):
+    monkeypatch.setattr("amv_stt.models.hub.ModelHub.ensure_model", lambda engine, model: "model.bin")  # no download
     engine = create_engine("hybrid", model="base", lang="ko", num_speakers=2)
 
     monkeypatch.setattr(

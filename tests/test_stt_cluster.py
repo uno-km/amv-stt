@@ -143,8 +143,9 @@ def test_whisper_engine_cluster_args(tmp_path):
         assert captured_cmd[ts_idx + 1] == "40,60"
 
 
-def test_cli_stt_cluster_rpc_servers_arg(tmp_path):
+def test_cli_stt_cluster_rpc_servers_arg(tmp_path, monkeypatch):
     """Verify CLI parses --cluster-rpc-servers and --cluster-tensor-split flags."""
+    monkeypatch.setattr("amv_stt.models.hub.ModelHub.ensure_model", lambda engine, model: "model.bin")  # no download
     dummy_wav = tmp_path / "test.wav"
     dummy_wav.write_bytes(b"RIFF" + b"\x00" * 36 + b"data" + b"\x00" * 16)
 
