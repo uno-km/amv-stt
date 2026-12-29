@@ -37,7 +37,7 @@ for seg in diar_result.segments:
 Integrates Whisper.cpp (Native Vulkan GPU / NEON CPU) and Sherpa-ONNX with PyAnnote 3.0 neural segmentation, 3D-Speaker CAM++ 192-dim embeddings, and TS-VAD overlapped speech resolution with zero cloud egress.
 
 ## Documentation
-- [Official Documentation & API Reference](https://uno-km.vercel.app/lib/stt/)
+- [Official Documentation & API Reference](https://ameva.pro/lib/stt/)
 - [GitHub Repository](https://github.com/uno-km/amv-stt)
 
 ## License

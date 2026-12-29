@@ -14,7 +14,7 @@ Quick Start
 >>> print(result.text)
 """
 
-__version__ = "3.0.0"
+__version__ = "3.0.3"
 __author__ = 'Eunho Kim (@uno-km)'
 
 

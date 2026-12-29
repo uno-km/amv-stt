@@ -35,7 +35,7 @@ class WhisperEngine(Engine):
         self.lang = config.language
         self.device = config.device
 
-        # Hardware acceleration context delegation via ameva-runtime & SmartRouter
+        # Hardware acceleration context delegation via amv-runtime & SmartRouter
         dev_lower = str(self.device or "auto").strip().lower()
         self.ctx = None
         self.runtime = None
@@ -53,17 +53,17 @@ class WhisperEngine(Engine):
                     _require_gpu_runtime(dev_lower)  # runtime missing or too old: the shared explanation
                     from amv_stt.exceptions import PlatformNotSupportedError, ErrorCode
                     raise PlatformNotSupportedError(
-                        f"[ERROR: AMEVA-STT-E002] ameva-runtime is installed but its core modules failed to import: {imp_err}",
+                        f"[ERROR: AMEVA-STT-E002] amv-runtime is installed but its core modules failed to import: {imp_err}",
                         code=ErrorCode.VULKAN_DEVICE,
                     ) from imp_err
-                _note_cpu_instead("ameva-runtime (AMUDA) is not installed")
+                _note_cpu_instead("amv-runtime (AMUDA) is not installed")
                 self.device = "cpu"
             except Exception as exc:
                 from amv_stt.exceptions import TermuxSTTError, PlatformNotSupportedError, ErrorCode
                 if isinstance(exc, TermuxSTTError):
                     raise
                 raise PlatformNotSupportedError(
-                    f"[ERROR: AMEVA-STT-E002] Failed to initialize ameva-runtime for WhisperEngine: {exc}",
+                    f"[ERROR: AMEVA-STT-E002] Failed to initialize amv-runtime for WhisperEngine: {exc}",
                     code=ErrorCode.VULKAN_DEVICE,
                 ) from exc
 
@@ -172,7 +172,7 @@ class WhisperEngine(Engine):
 
     def _prepare_env(self, device: str = "auto") -> Dict[str, str]:
         """
-        Configure subprocess environment safely using ameva-runtime and Android Bionic ICD.
+        Configure subprocess environment safely using amv-runtime and Android Bionic ICD.
 
         Args:
             device: 'auto' (Vulkan priority with CPU fallback), 'vulkan' / 'gpu' (strict GPU fail-fast), 'cpu' (pure NEON).
@@ -209,18 +209,18 @@ class WhisperEngine(Engine):
 
                 if ctx.backend_type != "vulkan" and not getattr(ctx, "is_gpu", False):
                     raise PlatformNotSupportedError(
-                        f"[ERROR: AMEVA-STT-E002] Explicit Vulkan backend requested ('--device {device}'), but ameva-runtime "
+                        f"[ERROR: AMEVA-STT-E002] Explicit Vulkan backend requested ('--device {device}'), but amv-runtime "
                         f"initialized with non-GPU backend ('{ctx.backend_type}').",
                         code=ErrorCode.VULKAN_DEVICE,
                     )
         except ImportError as imp_err:
             if dev_mode in ("vulkan", "gpu"):
                 raise PlatformNotSupportedError(
-                    "[ERROR: AMEVA-STT-E001] GPU acceleration requires 'ameva-runtime'.\n"
-                    "Cause: Hardware abstraction provider 'ameva-runtime' is not installed.\n"
+                    "[ERROR: AMEVA-STT-E001] GPU acceleration requires 'amv-runtime'.\n"
+                    "Cause: Hardware abstraction provider 'amv-runtime' is not installed.\n"
                     "Action Required: Install the hardware acceleration package via:\n"
-                    "  - Python: pip install ameva-runtime\n"
-                    "  - Node.js: npm install @unokm/ameva-runtime\n"
+                    "  - Python: pip install amv-runtime\n"
+                    "  - Node.js: npm install amv-runtime\n"
                     "Documentation: https://github.com/uno-km/amv-stt",
                     code=ErrorCode.RUNTIME_NOT_INSTALLED,
                 ) from imp_err
@@ -338,7 +338,7 @@ class WhisperEngine(Engine):
             if cluster_ts:
                 cmd.extend(["--tensor-split", str(cluster_ts).strip()])
 
-            # Hardware Acceleration Routing via ameva-runtime & SmartRouter
+            # Hardware Acceleration Routing via amv-runtime & SmartRouter
             dev_lower = str(self.device or "auto").strip().lower()
             if dev_lower != "cpu":
                 if not self._supports_ngl(binary):
@@ -402,10 +402,10 @@ class WhisperEngine(Engine):
                 except ImportError as imp_err:
                     from amv_stt.exceptions import PlatformNotSupportedError, ErrorCode
                     raise PlatformNotSupportedError(
-                        "[ERROR: AMEVA-STT-E001] GPU acceleration requires 'ameva-runtime'.\n"
-                        "Cause: Hardware abstraction provider 'ameva-runtime' is not installed.\n"
+                        "[ERROR: AMEVA-STT-E001] GPU acceleration requires 'amv-runtime'.\n"
+                        "Cause: Hardware abstraction provider 'amv-runtime' is not installed.\n"
                         "Action Required: Install the hardware acceleration package via:\n"
-                        "  pip install ameva-runtime\n"
+                        "  pip install amv-runtime\n"
                         "Documentation: https://github.com/uno-km/amv-stt",
                         code=ErrorCode.RUNTIME_NOT_INSTALLED,
                     ) from imp_err

@@ -120,7 +120,7 @@ class EngineInstaller:
         print("  - Python / Pip: pip install -U amv-stt && amv-stt install")
         print("  - Node.js / NPM: npm install -g amv-stt@latest")
         print("For 10x Native Vulkan GPU Turbo Acceleration:")
-        print("  - Install AMEVA Runtime: pip install ameva-runtime")
+        print("  - Install AMEVA Runtime: pip install amv-runtime")
         print("To install neural diarization models:")
         print("  - amv-stt install --engine diarization")
         print("============================================================================" + "\n")

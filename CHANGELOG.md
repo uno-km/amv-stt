@@ -1,3 +1,12 @@
+# v3.0.3 (2026-12-29) — Exact version strings and current package names
+
+### Fixed
+- `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
+- Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
+- The Node.js hint no longer names `@unokm/ameva-runtime`, a package that was never published.
+
+---
+
 # v3.0.0 (2026-11-04) — Python import name follows the amv-stt package name
 
 ### Changed

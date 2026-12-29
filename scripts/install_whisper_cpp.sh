@@ -12,9 +12,9 @@ mkdir -p "$PREFIX/bin" "$PREFIX/lib"
 git clone https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp || true
 cd /tmp/whisper.cpp
 
-# 1. Provision ameva-runtime
+# 1. Provision amv-runtime
 if command -v pip >/dev/null 2>&1; then
-    pip install ameva-runtime || true
+    pip install amv-runtime || true
 fi
 
 # 2. Build whisper.cpp

@@ -20,4 +20,4 @@ def test_remediation_guide_output(capsys):
     assert "[AMEVA-STT-E001]" in captured
     assert "pip install -U amv-stt" in captured
     assert "npm install -g amv-stt@latest" in captured
-    assert "pip install ameva-runtime" in captured
+    assert "pip install amv-runtime" in captured

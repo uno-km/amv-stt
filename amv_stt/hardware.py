@@ -154,7 +154,7 @@ GPU_RUNTIME_MIN_VERSION = "2.0.0"
 
 
 def _require_gpu_runtime(requested_device: str) -> None:
-    """Stop with the shared AMU_ERR_RUNTIME_REQUIRED explanation unless ameva-runtime is usable.
+    """Stop with the shared AMU_ERR_RUNTIME_REQUIRED explanation unless amv-runtime is usable.
 
     Every explicit GPU request goes through here. There is no CPU fallback: the caller gets
     RuntimeRequiredError and the CLI exits with status 69.
@@ -164,13 +164,13 @@ def _require_gpu_runtime(requested_device: str) -> None:
         from ameva_device import AmevaRuntimeRequiredError, require_ameva_runtime
     except ImportError as exc:
         raise RuntimeRequiredError(
-            "[AMU_ERR_RUNTIME_REQUIRED] amv-stt: GPU execution (device='%s') needs ameva-runtime (AMUDA), "
-            "and the shared check library 'ameva-device-sdk' is missing from this installation.\n"
+            "[AMU_ERR_RUNTIME_REQUIRED] amv-stt: GPU execution (device='%s') needs amv-runtime (AMUDA), "
+            "and the shared check library 'amv-device-sdk' is missing from this installation.\n"
             "Nothing was run, and no CPU fallback was used.\n"
             "Install:\n"
-            "  pip install \"ameva-runtime>=%s\"\n"
-            "  npm install -g @ameva/runtime\n"
-            "  Releases and documentation: https://github.com/uno-km/ameva-runtime-releases\n"
+            "  pip install \"amv-runtime>=%s\"\n"
+            "  npm install -g amv-runtime\n"
+            "  Releases and documentation: https://github.com/uno-km/amv-runtime-releases\n"
             "To run on the CPU instead, use --device cpu.\n" % (requested_device, GPU_RUNTIME_MIN_VERSION)
         ) from exc
     try:
@@ -186,7 +186,7 @@ def _note_cpu_instead(reason: str) -> None:
     """auto mode: say on stderr that the GPU was not used, so the CPU run is never silent."""
     import sys
     sys.stderr.write("[amv-stt] GPU not used: %s. This run uses the CPU. "
-                     "To enable the GPU: pip install ameva-runtime (https://github.com/uno-km/ameva-runtime-releases)\n" % reason)
+                     "To enable the GPU: pip install amv-runtime (https://github.com/uno-km/amv-runtime-releases)\n" % reason)
     sys.stderr.flush()
 
 
@@ -200,7 +200,7 @@ def resolve_device(requested_device: str = "auto") -> Tuple[str, int]:
         return "cpu", optimal_threads
 
     if req in ("vulkan", "gpu"):
-        # Every explicit GPU request needs ameva-runtime (AMUDA); no CPU fallback.
+        # Every explicit GPU request needs amv-runtime (AMUDA); no CPU fallback.
         _require_gpu_runtime(req)
         from ameva_runtime import vulkan as avr
 
@@ -242,12 +242,12 @@ def resolve_device(requested_device: str = "auto") -> Tuple[str, int]:
             if ctx.backend_type == "vulkan" or getattr(ctx, "is_gpu", False):
                 return "vulkan", 32
         except ImportError:
-            _note_cpu_instead("ameva-runtime (AMUDA) is not installed")
+            _note_cpu_instead("amv-runtime (AMUDA) is not installed")
             return "cpu", optimal_threads
         except Exception as auto_err:
             _note_cpu_instead("GPU initialisation failed (%s)" % auto_err)
             return "cpu", optimal_threads
-        _note_cpu_instead("ameva-runtime reported no GPU backend")
+        _note_cpu_instead("amv-runtime reported no GPU backend")
         return "cpu", optimal_threads
 
     raise ValueError(f"Unsupported device '{requested_device}'. Must be one of ['auto', 'gpu', 'vulkan', 'cpu'].")

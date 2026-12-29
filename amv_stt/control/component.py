@@ -65,7 +65,7 @@ class STTControl(ComponentControl):
             from amv_stt import __version__
             return __version__
         except Exception:
-            return "1.1.6"
+            return "unknown"
 
     # ------------------------------------------------------------------
     # 1. component_info
