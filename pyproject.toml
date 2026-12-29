@@ -106,6 +106,9 @@ where = ["."]
 include = ["amv_stt*", "termux_stt"]
 exclude = ["tests*", "docs*", "examples*"]
 
+[tool.setuptools.package-data]
+amv_stt = ["web/static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

@@ -1,2 +1,3 @@
 include README.md LICENSE
 recursive-include samples *.wav
+recursive-include amv_stt/web/static *

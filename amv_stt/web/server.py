@@ -418,7 +418,8 @@ class STTWebAppServer:
 
         current_dir = os.path.dirname(os.path.abspath(__file__))
         self.static_dir = os.path.join(current_dir, "static")
-        os.makedirs(self.static_dir, exist_ok=True)
+        if not os.path.isfile(os.path.join(self.static_dir, "index.html")):
+            raise FileNotFoundError(f"The web page is missing from this installation: {self.static_dir}")
 
         WebAppHandler.session = self.session
         WebAppHandler.static_dir = self.static_dir

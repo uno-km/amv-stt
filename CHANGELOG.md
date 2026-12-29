@@ -3,6 +3,7 @@
 ### Fixed
 - `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
 - `amv-stt install --engine diarization` and `amv-stt diarize` use the same model folder. Before, the models were downloaded to one folder and looked for in another, so diarization always said that they were missing.
+- `amv-stt app` shows its page. The page file was missing from the PyPI package, so the server answered 404.
 - `create_engine("hybrid")` works without numpy, and `amv-stt --version` exists.
 - Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
 - The Node.js hint no longer names `@unokm/ameva-runtime`, a package that was never published.
