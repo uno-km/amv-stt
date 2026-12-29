@@ -72,7 +72,7 @@ dependencies = ["cffi>=1.15.0", "srt>=3.5.0"]
 # To enable GPU: pip install "amv-stt[gpu]"
 
 [project.optional-dependencies]
-gpu = ["amv-runtime>=2.9.0"]
+gpu = ["amv-runtime>=2.9.0", "amv-device-sdk>=0.2.1"]
 # component = ["amv-component-sdk>=0.1.0,<2.0"]
 dev = ["pytest", "ruff", "mypy"]
 
