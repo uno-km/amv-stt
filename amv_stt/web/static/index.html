@@ -6,19 +6,171 @@
   <title>Termux STT Live - 온디바이스 실시간 화자분리 회의록</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#0ea5e9">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: { 50: '#f0f9ff', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 900: '#0c4a6e' }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- All styles are in this file: the page loads nothing from other servers. -->
+  <style>
+    *,::before,::after{box-sizing:border-box;border:0 solid #1e293b}body,h1,h3,p{margin:0}h1,h3{font-size:inherit}button,input,select{font:inherit;color:inherit;background:none}button{cursor:pointer}svg,canvas{display:block}body{line-height:1.5}
+    .backdrop-blur-md{backdrop-filter:blur(12px)}
+    .backdrop-blur-sm{backdrop-filter:blur(4px)}
+    .bg-amber-500\/20{background-color:rgb(245 158 11/.20)}
+    .bg-amber-950\/60{background-color:rgb(69 26 3/.60)}
+    .bg-black\/60{background-color:rgb(0 0 0/.6)}
+    .bg-brand-500\/20{background-color:rgb(14 165 233/.20)}
+    .bg-brand-600{background-color:#0284c7}
+    .bg-emerald-500\/20{background-color:rgb(16 185 129/.20)}
+    .bg-emerald-950\/60{background-color:rgb(2 44 34/.60)}
+    .bg-gradient-to-tr{background-image:linear-gradient(to top right,#0284c7,#6366f1)}
+    .bg-indigo-500\/20{background-color:rgb(99 102 241/.20)}
+    .bg-indigo-950\/60{background-color:rgb(30 27 75/.60)}
+    .bg-purple-500\/20{background-color:rgb(168 85 247/.20)}
+    .bg-purple-950\/60{background-color:rgb(59 7 100/.60)}
+    .bg-rose-500{background-color:#f43f5e}
+    .bg-rose-600{background-color:#e11d48}
+    .bg-rose-950\/40{background-color:rgb(76 5 25/.40)}
+    .bg-rose-950\/60{background-color:rgb(76 5 25/.60)}
+    .bg-slate-500{background-color:#64748b}
+    .bg-slate-800{background-color:#1e293b}
+    .bg-slate-800\/80{background-color:rgb(30 41 59/.80)}
+    .bg-slate-900{background-color:#0f172a}
+    .bg-slate-900\/50{background-color:rgb(15 23 42/.50)}
+    .bg-slate-900\/90{background-color:rgb(15 23 42/.90)}
+    .bg-slate-950{background-color:#020617}
+    .border{border-width:1px}
+    .border-amber-500\/30{border-color:rgb(245 158 11/.30)}
+    .border-amber-800\/50{border-color:rgb(146 64 14/.50)}
+    .border-b{border-bottom-width:1px}
+    .border-brand-500\/30{border-color:rgb(14 165 233/.30)}
+    .border-emerald-500\/30{border-color:rgb(16 185 129/.30)}
+    .border-emerald-800\/50{border-color:rgb(6 95 70/.50)}
+    .border-indigo-500\/30{border-color:rgb(99 102 241/.30)}
+    .border-indigo-800\/50{border-color:rgb(55 48 163/.50)}
+    .border-purple-500\/30{border-color:rgb(168 85 247/.30)}
+    .border-purple-800\/50{border-color:rgb(107 33 168/.50)}
+    .border-rose-800{border-color:#9f1239}
+    .border-rose-800\/40{border-color:rgb(159 18 57/.40)}
+    .border-slate-700{border-color:#334155}
+    .border-slate-700\/50{border-color:rgb(51 65 85/.50)}
+    .border-slate-800{border-color:#1e293b}
+    .border-slate-800\/60{border-color:rgb(30 41 59/.60)}
+    .border-slate-800\/80{border-color:rgb(30 41 59/.80)}
+    .duration-200{transition-duration:.2s}
+    .fill-current{fill:currentColor}
+    .fixed{position:fixed}
+    .flex{display:flex}
+    .flex-1{flex:1 1 0%}
+    .flex-col{flex-direction:column}
+    .flex-wrap{flex-wrap:wrap}
+    .font-bold{font-weight:700}
+    .font-medium{font-weight:500}
+    .font-mono{font-family:ui-monospace,monospace}
+    .font-normal{font-weight:400}
+    .font-sans{font-family:system-ui,sans-serif}
+    .font-semibold{font-weight:600}
+    .gap-1\.5{gap:.375rem}
+    .gap-3{gap:.75rem}
+    .h-14{height:3.5rem}
+    .h-2{height:.5rem}
+    .h-3{height:.75rem}
+    .h-3\.5{height:.875rem}
+    .h-4{height:1rem}
+    .h-5{height:1.25rem}
+    .h-7{height:1.75rem}
+    .h-8{height:2rem}
+    .h-9{height:2.25rem}
+    .hidden{display:none!important}
+    .inset-0{inset:0}
+    .items-center{align-items:center}
+    .justify-between{justify-content:space-between}
+    .justify-center{justify-content:center}
+    .justify-end{justify-content:flex-end}
+    .leading-relaxed{line-height:1.625}
+    .max-w-4xl{max-width:56rem}
+    .max-w-sm{max-width:24rem}
+    .min-h-screen{min-height:100vh}
+    .mx-auto{margin-left:auto;margin-right:auto}
+    .opacity-70{opacity:.7}
+    .overflow-y-auto{overflow-y:auto}
+    .p-3\.5{padding:.875rem}
+    .p-4{padding:1rem}
+    .p-5{padding:1.25rem}
+    .px-1\.5{padding-left:.375rem;padding-right:.375rem}
+    .px-2{padding-left:.5rem;padding-right:.5rem}
+    .px-2\.5{padding-left:.625rem;padding-right:.625rem}
+    .px-3{padding-left:.75rem;padding-right:.75rem}
+    .px-4{padding-left:1rem;padding-right:1rem}
+    .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
+    .py-1{padding-top:.25rem;padding-bottom:.25rem}
+    .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
+    .py-2{padding-top:.5rem;padding-bottom:.5rem}
+    .py-20{padding-top:5rem;padding-bottom:5rem}
+    .py-3{padding-top:.75rem;padding-bottom:.75rem}
+    .rounded{border-radius:.25rem}
+    .rounded-2xl{border-radius:1rem}
+    .rounded-full{border-radius:9999px}
+    .rounded-lg{border-radius:.5rem}
+    .rounded-md{border-radius:.375rem}
+    .rounded-xl{border-radius:.75rem}
+    .shadow-2xl{box-shadow:0 25px 50px -12px rgb(0 0 0/.5)}
+    .shadow-lg{box-shadow:0 10px 15px -3px rgb(0 0 0/.3)}
+    .shadow-md{box-shadow:0 4px 6px -1px rgb(0 0 0/.3)}
+    .space-x-1>*+*{margin-left:.25rem}
+    .space-x-1\.5>*+*{margin-left:.375rem}
+    .space-x-2>*+*{margin-left:.5rem}
+    .space-x-3>*+*{margin-left:.75rem}
+    .space-y-3>*+*{margin-top:.75rem}
+    .sticky{position:sticky}
+    .text-amber-300{color:#fcd34d}
+    .text-base{font-size:1rem;line-height:1.5rem}
+    .text-brand-400{color:#38bdf8}
+    .text-center{text-align:center}
+    .text-emerald-300{color:#6ee7b7}
+    .text-indigo-300{color:#a5b4fc}
+    .text-purple-300{color:#d8b4fe}
+    .text-rose-300{color:#fda4af}
+    .text-rose-400{color:#fb7185}
+    .text-slate-100{color:#f1f5f9}
+    .text-slate-200{color:#e2e8f0}
+    .text-slate-300{color:#cbd5e1}
+    .text-slate-400{color:#94a3b8}
+    .text-slate-500{color:#64748b}
+    .text-slate-600{color:#475569}
+    .text-sm{font-size:.875rem;line-height:1.25rem}
+    .text-white{color:#fff}
+    .text-xs{font-size:.75rem;line-height:1rem}
+    .top-0{top:0}
+    .tracking-tight{letter-spacing:-.025em}
+    .transition{transition:all .15s}
+    .transition-all{transition:all .15s}
+    .w-14{width:3.5rem}
+    .w-2{width:.5rem}
+    .w-3{width:.75rem}
+    .w-3\.5{width:.875rem}
+    .w-4{width:1rem}
+    .w-5{width:1.25rem}
+    .w-7{width:1.75rem}
+    .w-9{width:2.25rem}
+    .w-full{width:100%}
+    .z-30{z-index:30}
+    .z-50{z-index:50}
+    .mb-1{margin-bottom:.25rem}
+    .mb-1\.5{margin-bottom:.375rem}
+    .mb-3{margin-bottom:.75rem}
+    .mb-4{margin-bottom:1rem}
+    .mt-1{margin-top:.25rem}
+    .mt-2{margin-top:.5rem}
+    .pl-0\.5{padding-left:.125rem}
+    .text-\[10px\]{font-size:10px}
+    .text-\[11px\]{font-size:11px}
+    .active\:scale-95:active{transform:scale(.95)}
+    .focus\:border-brand-500:focus{border-color:#0ea5e9}
+    .focus\:outline-none:focus{outline:none}
+    .hover\:bg-brand-500:hover{background-color:#0ea5e9}
+    .hover\:bg-rose-500:hover{background-color:#f43f5e}
+    .hover\:bg-rose-900\/60:hover{background-color:rgb(136 19 55/.60)}
+    .hover\:bg-slate-700:hover{background-color:#334155}
+    .hover\:bg-slate-800:hover{background-color:#1e293b}
+    .hover\:border-slate-700:hover{border-color:#334155}
+    .hover\:brightness-110:hover{filter:brightness(1.1)}
+  </style>
   <style>
     @keyframes pulse-ring { 0% { transform: scale(0.95); opacity: 0.8; } 50% { transform: scale(1.15); opacity: 0.4; } 100% { transform: scale(0.95); opacity: 0.8; } }
     .rec-pulse { animation: pulse-ring 1.5s infinite ease-in-out; }
@@ -99,6 +251,8 @@
     </div>
   </section>
 
+  <div id="errorBar" class="hidden bg-rose-950/60 border-b border-rose-800 px-4 py-2 text-xs text-rose-300 text-center"><span id="errorText"></span></div>
+
   <!-- MAIN CHAT TIMELINE -->
   <main class="flex-1 max-w-4xl w-full mx-auto p-4 overflow-y-auto space-y-3" id="timelineContainer">
     <!-- EMPTY STATE -->
@@ -172,14 +326,19 @@
 
       eventSource.addEventListener('speaker_renamed', (e) => {
         const { old_name, new_name } = JSON.parse(e.data);
-        document.querySelectorAll(`[data-speaker-raw="${old_name}"]`).forEach(el => {
-          el.innerText = new_name;
+        document.querySelectorAll('[data-speaker-raw]').forEach(el => {
+          if (el.dataset.speakerRaw === old_name) el.textContent = new_name;
         });
       });
 
       eventSource.addEventListener('session_state', (e) => {
         const { is_recording } = JSON.parse(e.data);
         setRecordingUI(is_recording);
+      });
+
+      eventSource.addEventListener('failure', (e) => {
+        const { message } = JSON.parse(e.data);
+        showError(message);
       });
 
       eventSource.addEventListener('history_cleared', () => {
@@ -197,45 +356,65 @@
 
       const card = document.createElement('div');
       card.className = `p-3.5 rounded-2xl border ${style.bg} ${style.border} transition-all duration-200 hover:border-slate-700 animate-fadeIn`;
+      // Only fixed markup goes through innerHTML; text and names from the server are set as text.
       card.innerHTML = `
         <div class="flex items-center justify-between mb-1.5">
-          <button onclick="openRenameModal('${seg.raw_speaker}', '${seg.speaker}')" class="flex items-center space-x-1.5 px-2 py-0.5 rounded-md text-xs font-semibold border ${style.badge} hover:brightness-110 active:scale-95 transition">
+          <button class="flex items-center space-x-1.5 px-2 py-0.5 rounded-md text-xs font-semibold border ${style.badge} hover:brightness-110 active:scale-95 transition">
             <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-            <span data-speaker-raw="${seg.raw_speaker}">${seg.speaker}</span>
+            <span></span>
           </button>
-          <div class="text-[11px] font-mono text-slate-400">
-            ${seg.timestamp || ''} <span class="text-slate-600">(${seg.start.toFixed(1)}s -> ${seg.end.toFixed(1)}s)</span>
-          </div>
+          <div class="text-[11px] font-mono text-slate-400"></div>
         </div>
-        <div class="text-sm text-slate-100 leading-relaxed font-normal pl-0.5">
-          ${seg.text}
-        </div>
+        <div class="text-sm text-slate-100 leading-relaxed font-normal pl-0.5"></div>
       `;
+      const name = card.querySelector('button span');
+      name.dataset.speakerRaw = seg.raw_speaker;
+      name.textContent = seg.speaker;
+      card.querySelector('button').addEventListener('click', () => openRenameModal(seg.raw_speaker, name.textContent));
+      const rows = card.querySelectorAll('div');
+      rows[1].textContent = `${seg.timestamp || ''} (${Number(seg.start).toFixed(1)}s -> ${Number(seg.end).toFixed(1)}s)`;
+      rows[2].textContent = seg.text;
       container.appendChild(card);
       card.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
 
+    function showError(message) {
+      document.getElementById('errorText').textContent = message || '';
+      document.getElementById('errorBar').classList.toggle('hidden', !message);
+    }
+
+    function stopBrowserMicCapture() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+    }
+
     async function toggleRecording() {
       const source = document.getElementById('audioSource').value;
-      if (!isRecording) {
-        if (source === 'browser') {
-          await startBrowserMicCapture();
+      showError('');
+      try {
+        if (!isRecording) {
+          if (source === 'browser') {
+            await startBrowserMicCapture();
+          }
+          const res = await fetch('/api/mic/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source: source })
+          });
+          if (!res.ok) throw new Error((await res.json()).error);
+        } else {
+          stopBrowserMicCapture();
+          await fetch('/api/mic/stop', { method: 'POST' });
         }
-        await fetch('/api/mic/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source: source })
-        });
-      } else {
-        if (mediaStream) {
-          mediaStream.getTracks().forEach(t => t.stop());
-          mediaStream = null;
-        }
-        if (audioContext) {
-          audioContext.close();
-          audioContext = null;
-        }
-        await fetch('/api/mic/stop', { method: 'POST' });
+      } catch (err) {
+        stopBrowserMicCapture();
+        showError(`녹음을 시작하지 못했습니다: ${err.message}`);
       }
     }
 
@@ -279,6 +458,7 @@
     async function startBrowserMicCapture() {
       document.getElementById('visualizerContainer').classList.remove('hidden');
       audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      if (!navigator.mediaDevices) throw new Error('브라우저 마이크는 http://localhost 또는 https 주소에서만 쓸 수 있습니다.');
       mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const source = audioContext.createMediaStreamSource(mediaStream);
       scriptProcessor = audioContext.createScriptProcessor(4096, 1, 1);

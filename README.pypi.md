@@ -72,7 +72,7 @@ amv-stt benchmark --audio meeting.wav --model tiny
 amv-stt doctor
 ```
 
-The microphone is read with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app). Online speaker labels need `--engine hybrid` or `--engine sherpa`. `app` serves on all interfaces (`--host 0.0.0.0`) without authentication; use `--host 127.0.0.1` to keep it on the device.
+The microphone is read with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app). Online speaker labels need `--engine hybrid` or `--engine sherpa`. `app` can be opened on this device only (`http://localhost:8765`). `--host 0.0.0.0` opens it to the network: there is no login, so everyone there can start the microphone and read the transcript; give `--allow-host NAME` if you open it by a name instead of an address.
 
 ## Options
 
@@ -85,8 +85,8 @@ Shared options of `demo`, `transcribe`, `listen`, `live`, `app`, `web`, `diarize
 | `transcribe` | shared, `file`, `--demo`, `--format` (text/json/srt/vtt) [text], `--output` |
 | `listen` | shared, `--duration`, `--diarize`, `--speakers` [2], `--chunk-sec` [2.0] |
 | `live` | shared, `--duration`, `--diarize` [True], `--speakers` [2], `--chunk-sec` [2.0] |
-| `app` | shared, `--host` [0.0.0.0], `--port` [8765], `--speakers` [2] |
-| `web` | shared, `--host` [0.0.0.0], `--port` [8765], `--speakers` [2] |
+| `app` | shared, `--host` [127.0.0.1], `--allow-host`, `--port` [8765], `--speakers` [2] |
+| `web` | shared, `--host` [127.0.0.1], `--allow-host`, `--port` [8765], `--speakers` [2] |
 | `diarize` | shared, `file`, `--speakers` [2], `--format` (text/json/rttm) [text], `--speed-mode` (accurate/balanced/fast) [balanced], `--window-shift-ratio`, `--output` |
 | `models` | `action` (list/download/remove), `extra_args`, `--model`, `--engine` [whisper] |
 | `doctor` | - |

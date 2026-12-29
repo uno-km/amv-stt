@@ -82,12 +82,14 @@ def _run_cli():
 
     # App / Web subcommand (browser-based real-time meeting diarizer PWA)
     parser_app = subparsers.add_parser("app", parents=[common_parser], help="Launch on-device real-time meeting diarization Web/PWA App")
-    parser_app.add_argument("--host", type=str, default="0.0.0.0", help="HTTP server bind host (default: 0.0.0.0)")
+    parser_app.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
+    parser_app.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
     parser_app.add_argument("--port", type=int, default=8765, help="HTTP server bind port (default: 8765)")
     parser_app.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
 
     parser_web = subparsers.add_parser("web", parents=[common_parser], help="Alias for 'app' command")
-    parser_web.add_argument("--host", type=str, default="0.0.0.0", help="HTTP server bind host (default: 0.0.0.0)")
+    parser_web.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
+    parser_web.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
     parser_web.add_argument("--port", type=int, default=8765, help="HTTP server bind port (default: 8765)")
     parser_web.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
 

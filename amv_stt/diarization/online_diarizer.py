@@ -70,6 +70,7 @@ class OnlineSpeakerDiarizer:
         self.device = device
 
         # Speaker ID -> Centroid vector (normalized)
+        self._numpy_warned = False
         self._centroids: Dict[str, List[float]] = {}
         # Speaker ID -> Number of assigned chunks
         self._counts: Dict[str, int] = {}
@@ -229,8 +230,14 @@ class OnlineSpeakerDiarizer:
         return self._compute_spectral_signature(pcm_bytes)
 
     def _compute_spectral_signature(self, pcm_bytes: bytes, num_bins: int = 64) -> List[float]:
-        """Compute frequency-domain filterbank energy spectrum."""
-        import numpy as np
+        """Compute frequency-domain filterbank energy spectrum; empty without numpy (speaker unknown)."""
+        try:
+            import numpy as np
+        except ImportError:
+            if not self._numpy_warned:
+                self._numpy_warned = True
+                logger.warning("numpy is not installed: speech is transcribed, but speakers are not told apart (pkg install python-numpy).")
+            return []
         count = len(pcm_bytes) // 2
         if count < num_bins:
             return [0.0] * num_bins

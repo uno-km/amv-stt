@@ -1,8 +1,15 @@
 # v3.0.3 (2026-12-29) — Exact version strings and current package names
 
+### Security
+- `amv-stt app` listens on this device only. Before, it listened on all network interfaces without a login; use `--host 0.0.0.0` if you want that.
+- Other web sites can no longer start the microphone or read the transcript through the browser of a user. Requests with a foreign origin or an unknown host name are refused (`--allow-host NAME` allows a name).
+- Names and transcripts are shown as text; a speaker name could contain a script. The page no longer loads a script from another server.
+
 ### Fixed
 - `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
 - `amv-stt install --engine diarization` and `amv-stt diarize` use the same model folder. Before, the models were downloaded to one folder and looked for in another, so diarization always said that they were missing.
+- `amv-stt app` transcribes without numpy (speakers are then not told apart), refuses to record when the engine is missing, and shows errors on the page. Before, the recording stayed on and no text ever came.
+- Unusable or too large requests get an error answer.
 - `amv-stt app` shows its page. The page file was missing from the PyPI package, so the server answered 404.
 - `create_engine("hybrid")` works without numpy, and `amv-stt --version` exists.
 - Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
