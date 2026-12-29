@@ -569,12 +569,19 @@ class WhisperEngine(Engine):
         self, audio_path: str, chunk_sec: float = 5.0
     ) -> Iterator[Segment]:
         """Stream transcription from a file in chunks."""
-        import tempfile
-        import wave
-
         from amv_stt.audio.preprocessor import preprocess
 
         wav_path = preprocess(audio_path, target_sr=16000, force_mono=True)
+        try:
+            yield from self._stream_wav(wav_path, chunk_sec)
+        finally:
+            if os.path.abspath(wav_path) != os.path.abspath(audio_path):
+                os.remove(wav_path)
+
+    def _stream_wav(self, wav_path: str, chunk_sec: float) -> Iterator[Segment]:
+        import tempfile
+        import wave
+
         with wave.open(wav_path, "rb") as wf:
             chunk_frames = int(chunk_sec * wf.getframerate())
             offset = 0.0

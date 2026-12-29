@@ -5,10 +5,10 @@ from amv_stt.export.result import TranscriptResult
 
 def _format_timestamp(seconds: float) -> str:
     """Format seconds into HH:MM:SS.mmm"""
-    hours = int(seconds // 3600)
-    minutes = int((seconds % 3600) // 60)
-    secs = int(seconds % 60)
-    millis = int(round((seconds - int(seconds)) * 1000))
+    total_millis = max(0, int(round(seconds * 1000)))
+    minutes, total_millis = divmod(total_millis, 60000)
+    hours, minutes = divmod(minutes, 60)
+    secs, millis = divmod(total_millis, 1000)
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{millis:03d}"
 
 def to_vtt(result: TranscriptResult) -> str:

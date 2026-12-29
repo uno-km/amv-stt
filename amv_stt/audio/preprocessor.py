@@ -61,6 +61,7 @@ def preprocess(
     """
     Convert audio to 16kHz, 1 channel, PCM s16le WAV.
     """
+    input_path = os.fspath(input_path)
     if not os.path.exists(input_path):
         raise FileNotFoundError(f"Input file not found: {input_path}")
 
@@ -113,6 +114,7 @@ def ensure_wav_format(path: str) -> str:
     Check if the file is already 16kHz mono pcm_s16le wav.
     If not, convert it and return the new temp path.
     """
+    path = os.fspath(path)
     # 1. Pure Python wave check (0 subprocess, 0 ffmpeg dependency)
     if _check_pure_wav(path, 16000, 1):
         return path

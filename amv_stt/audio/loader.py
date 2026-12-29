@@ -30,6 +30,7 @@ def is_supported_format(path: str) -> bool:
 
 def get_audio_info(path: str) -> Dict[str, Any]:
     """Get audio metadata using pure Python wave module first, then ffprobe."""
+    path = os.fspath(path)
     if not os.path.exists(path):
         raise FileNotFoundError(f"File not found: {path}")
 

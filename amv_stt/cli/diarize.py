@@ -69,9 +69,9 @@ def _offer_diarization_install() -> bool:
 
 def format_timestamp(seconds: float) -> str:
     """Format seconds into MM:SS.ss or HH:MM:SS.ss string."""
-    h = int(seconds // 3600)
-    m = int((seconds % 3600) // 60)
-    s = seconds % 60
+    m, centis = divmod(int(round(seconds * 100)), 6000)
+    h, m = divmod(m, 60)
+    s = centis / 100
     if h > 0:
         return f"{h:02d}:{m:02d}:{s:05.2f}"
     return f"{m:02d}:{s:05.2f}"

@@ -51,11 +51,11 @@ class TranscriptResult:
 
     @staticmethod
     def _format_time(seconds: float, vtt: bool = False) -> str:
-        h = int(seconds // 3600)
-        m = int((seconds % 3600) // 60)
-        s = seconds % 60
+        # Rounded once, as a whole: rounding the seconds alone can give 60.000
+        m, millis = divmod(int(round(seconds * 1000)), 60000)
+        h, m = divmod(m, 60)
         sep = "." if vtt else ","
-        return f"{h:02d}:{m:02d}:{s:06.3f}".replace(".", sep)
+        return f"{h:02d}:{m:02d}:{millis // 1000:02d}{sep}{millis % 1000:03d}"
 
 
 @dataclass

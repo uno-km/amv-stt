@@ -15,6 +15,27 @@ from amv_stt.web import run_web_app
 from amv_stt.exceptions import RuntimeRequiredError
 
 
+def _number(kind, usable, meaning):
+    """An argparse type that refuses what no engine can use."""
+    def parse(text):
+        try:
+            value = kind(text)
+        except ValueError:
+            value = None
+        if value is None or not usable(value):  # nan fails every comparison
+            raise argparse.ArgumentTypeError(f"'{text}' is not {meaning}")
+        return value
+    return parse
+
+
+_COUNT = _number(int, lambda v: v >= 1, "a whole number of 1 or more")
+_SECONDS = _number(int, lambda v: v >= 0, "a number of seconds (0 or more)")
+_PORT = _number(int, lambda v: 0 <= v <= 65535, "a port (0 to 65535)")
+_CHUNK = _number(float, lambda v: 0 < v < float("inf"), "a number above 0")
+_TEMPERATURE = _number(float, lambda v: 0 <= v < float("inf"), "a number of 0 or more")
+_RATIO = _number(float, lambda v: 0 < v <= 1, "a ratio above 0 and at most 1")
+
+
 def _run_cli():
     parser = argparse.ArgumentParser(description="AMV-STT - on-device speech-to-text")
     from amv_stt import __version__
@@ -29,12 +50,12 @@ def _run_cli():
     common_parser.add_argument("--gpu", dest="device", action="store_const", const="gpu", help="Enable hardware GPU acceleration (alias for -d gpu)")
     common_parser.add_argument("--cpu", dest="device", action="store_const", const="cpu", help="Force CPU compute mode (alias for -d cpu)")
     common_parser.add_argument("--lang", type=str, default="ko", help="Language code")
-    common_parser.add_argument("--threads", type=int, default=None, help="Number of CPU threads to use")
+    common_parser.add_argument("--threads", type=_COUNT, default=None, help="Number of CPU threads to use")
     common_parser.add_argument("--vad", action="store_true", help="Enable VAD filtering")
     common_parser.add_argument("--quantization", type=str, choices=["none", "q4_0", "q5_1", "q8_0", "f16"], default="q5_1", help="Model quantization level")
     common_parser.add_argument("--prompt", type=str, default=None, help="Initial prompt / context for decoding")
-    common_parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature")
-    common_parser.add_argument("--beam-size", "-bs", type=int, default=1, help="Beam search beam size (default: 1 for fast mobile greedy decoding)")
+    common_parser.add_argument("--temperature", type=_TEMPERATURE, default=None, help="Sampling temperature")
+    common_parser.add_argument("--beam-size", "-bs", type=_COUNT, default=1, help="Beam search beam size (default: 1 for fast mobile greedy decoding)")
     common_parser.add_argument("--translate", action="store_true", help="Translate source audio to English")
     common_parser.add_argument("--extra-args", type=str, default=None, help="Raw CLI arguments passed directly to the engine")
     common_parser.add_argument("--split-mode", "-sm", "--hybrid", dest="split_mode", action="store_true", default=None, help="Enable hybrid GPU-encoder / CPU-decoder split mode (auto-selected by default on Vulkan)")
@@ -68,38 +89,38 @@ def _run_cli():
 
     # Listen subcommand
     parser_listen = subparsers.add_parser("listen", parents=[common_parser], help="Real-time mic transcription")
-    parser_listen.add_argument("--duration", type=int, default=0, help="Listen duration in seconds (0 for infinite)")
+    parser_listen.add_argument("--duration", type=_SECONDS, default=0, help="Listen duration in seconds (0 for infinite)")
     parser_listen.add_argument("--diarize", action="store_true", help="Enable online neural speaker diarization")
-    parser_listen.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
-    parser_listen.add_argument("--chunk-sec", type=float, default=2.0, help="Sliding chunk duration in seconds (default: 2.0)")
+    parser_listen.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
+    parser_listen.add_argument("--chunk-sec", type=_CHUNK, default=2.0, help="Sliding chunk duration in seconds (default: 2.0)")
 
     # Live subcommand (live real-time mic streaming with diarization)
     parser_live = subparsers.add_parser("live", parents=[common_parser], help="Real-time live mic listening with online diarization")
-    parser_live.add_argument("--duration", type=int, default=0, help="Listen duration in seconds (0 for infinite)")
+    parser_live.add_argument("--duration", type=_SECONDS, default=0, help="Listen duration in seconds (0 for infinite)")
     parser_live.add_argument("--diarize", action="store_true", default=True, help="Enable online neural speaker diarization")
-    parser_live.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
-    parser_live.add_argument("--chunk-sec", type=float, default=2.0, help="Sliding chunk duration in seconds (default: 2.0)")
+    parser_live.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
+    parser_live.add_argument("--chunk-sec", type=_CHUNK, default=2.0, help="Sliding chunk duration in seconds (default: 2.0)")
 
     # App / Web subcommand (browser-based real-time meeting diarizer PWA)
     parser_app = subparsers.add_parser("app", parents=[common_parser], help="Launch on-device real-time meeting diarization Web/PWA App")
     parser_app.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
     parser_app.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
-    parser_app.add_argument("--port", type=int, default=8765, help="HTTP server bind port (default: 8765)")
-    parser_app.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
+    parser_app.add_argument("--port", type=_PORT, default=8765, help="HTTP server bind port (default: 8765)")
+    parser_app.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
 
     parser_web = subparsers.add_parser("web", parents=[common_parser], help="Alias for 'app' command")
     parser_web.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
     parser_web.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
-    parser_web.add_argument("--port", type=int, default=8765, help="HTTP server bind port (default: 8765)")
-    parser_web.add_argument("--speakers", type=int, default=2, help="Expected number of speakers for online diarization")
+    parser_web.add_argument("--port", type=_PORT, default=8765, help="HTTP server bind port (default: 8765)")
+    parser_web.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
 
     # Diarize subcommand
     parser_diarize = subparsers.add_parser("diarize", parents=[common_parser], help="Diarize and transcribe audio file")
     parser_diarize.add_argument("file", type=str, help="Path to audio file")
-    parser_diarize.add_argument("--speakers", type=int, default=2, help="Number of expected speakers")
+    parser_diarize.add_argument("--speakers", type=_COUNT, default=2, help="Number of expected speakers")
     parser_diarize.add_argument("--format", type=str, choices=["text", "json", "rttm"], default="text", help="Output format")
     parser_diarize.add_argument("--speed-mode", type=str, choices=["accurate", "balanced", "fast"], default="balanced", help="Diarization latency profile: balanced (default, 2.5x speedup), fast (4x speedup), accurate")
-    parser_diarize.add_argument("--window-shift-ratio", type=float, help="Explicit PyAnnote segmentation window shift ratio (0 < ratio <= 1.0)")
+    parser_diarize.add_argument("--window-shift-ratio", type=_RATIO, help="Explicit PyAnnote segmentation window shift ratio (0 < ratio <= 1.0)")
     parser_diarize.add_argument("--output", type=str, help="Output file path")
 
     # Models subcommand
