@@ -12,6 +12,7 @@
 - Names and transcripts are shown as text; a speaker name could contain a script. The page no longer loads a script from another server.
 
 ### Fixed
+- `transcribe` of the component stopped with an `AttributeError` on Python 3.8.
 - `pip install "amv-stt[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
 - `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
 - `amv-stt install --engine diarization` and `amv-stt diarize` use the same model folder. Before, the models were downloaded to one folder and looked for in another, so diarization always said that they were missing.

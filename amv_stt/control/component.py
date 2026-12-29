@@ -532,7 +532,7 @@ class STTControl(ComponentControl):
             }
 
         try:
-            return await asyncio.to_thread(_run_transcribe)
+            return await asyncio.get_running_loop().run_in_executor(None, _run_transcribe)
         except Exception as exc:
             import logging
             logging.getLogger(__name__).exception("STTControl.transcribe error: %s", exc)
