@@ -14,7 +14,7 @@ import threading
 import time
 import urllib.parse
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from typing import Any, Dict, List, Optional, Sequence
 
 from amv_stt.exceptions import RuntimeRequiredError
@@ -32,7 +32,7 @@ PAGE_POLICY = (  # the page has inline script and style, and loads nothing from 
 )
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
 
-from amv_stt._serverkit import ServerKit, ServerOptionError, ServerOptions
+from amv_stt._serverkit import ServerKit, ServerOptionError, ServerOptions, ThreadingServer
 
 __all__ = ["STTWebAppServer", "run_web_app"]
 
@@ -643,10 +643,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-class _Server(ThreadingHTTPServer):
-    request_queue_size = 128  # the default of 5 drops connections when many clients come at once
-    daemon_threads = True
-
+class _Server(ThreadingServer):
     def handle_error(self, request, client_address) -> None:
         exc = sys.exc_info()[1]
         if isinstance(exc, (ConnectionError, TimeoutError)):

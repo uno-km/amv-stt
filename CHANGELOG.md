@@ -12,6 +12,7 @@
 - Names and transcripts are shown as text; a speaker name could contain a script. The page no longer loads a script from another server.
 
 ### Fixed
+- Python 3.14 on Android: one request with deep nesting ended the whole server, because a thread has only 1 MB of stack there. The threads get 8 MB now.
 - `transcribe` of the component stopped with an `AttributeError` on Python 3.8.
 - `pip install "amv-stt[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
 - `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
