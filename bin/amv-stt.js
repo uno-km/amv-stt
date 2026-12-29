@@ -7,31 +7,8 @@
  * AMEVA Standard Node.js CLI Runner for amv_stt.
  * Automatically resolves Python 3 environment and dispatches to python -m amv_stt.
  */
-const fs = require('fs');
-const { spawn, execSync } = require('child_process');
-
-function findPython() {
-  if (process.env.PYTHON && fs.existsSync(process.env.PYTHON)) {
-    return process.env.PYTHON;
-  }
-  const termuxBin = '/data/data/com.termux/files/usr/bin/python3';
-  if (fs.existsSync(termuxBin)) {
-    return termuxBin;
-  }
-  const termuxBinAlt = '/data/data/com.termux/files/usr/bin/python';
-  if (fs.existsSync(termuxBinAlt)) {
-    return termuxBinAlt;
-  }
-  const candidates = ['python3', 'python'];
-  for (const cmd of candidates) {
-    try {
-      const checkCmd = process.platform === 'win32' ? `where ${cmd}` : `command -v ${cmd}`;
-      const res = execSync(checkCmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-      if (res) return cmd;
-    } catch (_) {}
-  }
-  return 'python3';
-}
+const { spawn } = require('child_process');
+const { findPython } = require('../lib/python');
 
 const pythonBin = findPython();
 const args = ['-m', 'amv_stt.platform.installer', ...process.argv.slice(2)];
