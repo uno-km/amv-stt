@@ -24,7 +24,24 @@ def resolve_safe_output_path(path: str) -> str:
     return path
 
 
+def refuse_overwriting_input(output: str, audio: str) -> None:
+    """--output must not be the audio file itself."""
+    import os
+    if output and os.path.exists(output) and os.path.exists(audio) and os.path.samefile(output, audio):
+        raise ValueError(f"--output is the input audio file '{audio}'. It would be overwritten; name another file.")
+
+
+def require_audio_file(audio: str) -> None:
+    """Fail before any model is downloaded when there is nothing to transcribe."""
+    import os
+    if not os.path.isfile(audio):
+        raise FileNotFoundError(f"Input audio file not found: '{audio}'")
+
+
 def run_transcribe(args):
+    require_audio_file(args.file)
+    refuse_overwriting_input(args.output, args.file)
+
     # Collect all extra kwargs
     extra_kwargs = {}
     if getattr(args, "prompt", None):

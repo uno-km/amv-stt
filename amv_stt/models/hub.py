@@ -4,10 +4,12 @@ Model download and caching hub.
 
 import hashlib
 import os
+import shutil
+import sys
 import urllib.request
 from typing import Dict, List, Optional
 
-from .registry import get_model_info
+from .registry import MODEL_REGISTRY, get_model_info
 
 __all__ = ["ModelHub"]
 
@@ -314,9 +316,29 @@ class ModelHub:
 
     @classmethod
     def remove_model(cls, engine: str, model_name: str) -> bool:
-        """Remove a cached model."""
-        path = cls._get_model_path(engine, model_name)
-        if os.path.exists(path):
-            os.remove(path)
-            return True
-        return False
+        """Remove a cached model. Only names inside the model folders are accepted, never a path."""
+        for part in (engine, model_name):
+            if part in ("", ".", "..") or "/" in part or "\\" in part or os.path.splitdrive(part)[0]:
+                raise ValueError(f"'{part}' is not a model name. Only models of the model folder can be removed.")
+        removed = False
+        while True:  # a downloaded archive and its unpacked folder are two entries of one model
+            path = cls._get_model_path(engine, model_name)
+            if not os.path.exists(path):
+                return removed
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            removed = True
+
+    @classmethod
+    def checksum_note(cls, engine: str, model_name: str, path: str) -> str:
+        """For an error message: says if a model of the registry is not the published file."""
+        name = model_name.replace("ggml-", "").replace(".bin", "").strip()
+        sha256 = MODEL_REGISTRY.get(engine, {}).get(name, {}).get("sha256")
+        if not sha256 or os.path.exists(model_name) or not os.path.isfile(path) or cls.verify_integrity(path, sha256):
+            return ""
+        return (
+            f"\nThe model file {path} does not match the published checksum (broken or changed). "
+            f"Remove it with 'amv-stt models remove --engine {engine} --model {name}' and run again."
+        )

@@ -68,7 +68,7 @@ def test_whisper_engine_transcribe_injects_rpc(tmp_path):
         captured_cmd.extend(cmd)
         return SubprocessResult(
             returncode=0,
-            stdout='{"transcription": [{"offsets": {"from": 0, "to": 1000}, "text": "안녕"}]}',
+            stdout="[00:00:00.000 --> 00:00:01.000]  안녕\n",
             stderr="",
             duration_sec=0.1,
         )

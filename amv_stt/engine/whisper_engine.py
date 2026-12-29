@@ -9,10 +9,13 @@ segfault will never take down the Python host.
 import json
 import logging
 import os
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
 from amv_stt.engine.base import Engine, EngineConfig
+from amv_stt.exceptions import InferenceExecutionError
 from amv_stt.export.result import DiarizedResult, Segment, TranscriptResult
 from amv_stt.platform.process_pool import run_isolated
 from amv_stt.cluster import parse_cluster_rpc_spec, verify_rpc_cluster_nodes
@@ -28,6 +31,12 @@ class WhisperEngine(Engine):
     Supports all GGML quantisation levels (f16, q8_0, q5_1, q4_0) and
     automatic ARM NEON / FP16 optimisation.
     """
+
+    # whisper-cli flags that write one more file next to the -of name
+    _FILE_OUTPUT_FLAGS = frozenset(
+        "-otxt --output-txt -ovtt --output-vtt -osrt --output-srt -olrc --output-lrc "
+        "-owts --output-words -ocsv --output-csv".split()
+    )
 
     def __init__(self, config: EngineConfig) -> None:
         self.config = config
@@ -251,7 +260,7 @@ class WhisperEngine(Engine):
         segments: List[Segment] = []
         try:
             data = json.loads(json_str)
-            for seg in data.get("transcription", []):
+            for seg in data["transcription"]:
                 offsets = seg.get("offsets", {})
                 if isinstance(offsets, dict):
                     t0 = offsets.get("from", 0) / 1000.0
@@ -261,8 +270,10 @@ class WhisperEngine(Engine):
                 text = seg.get("text", "").strip()
                 if text:
                     segments.append(Segment(start=t0, end=t1, text=text))
-        except Exception as exc:
-            logger.error("Failed to parse whisper.cpp JSON output: %s", exc)
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise InferenceExecutionError(
+                f"The result of whisper.cpp cannot be read ({type(exc).__name__}: {exc})."
+            ) from exc
         return segments
 
     # ------------------------------------------------------------------
@@ -279,6 +290,7 @@ class WhisperEngine(Engine):
         # 1. Ensure 16 kHz mono WAV format (avoids ffmpeg if already valid)
         wav_path = ensure_wav_format(audio_path)
         is_temp_wav = os.path.abspath(wav_path) != os.path.abspath(audio_path)
+        out_dir = None
 
         try:
             # 2. Ensure model is downloaded
@@ -286,12 +298,16 @@ class WhisperEngine(Engine):
 
             # 3. Build command with all whisper.cpp control flags
             binary = self._get_binary_path()
+            # A folder of our own for the result: next to the audio, <audio>.json may be a file of the user
+            out_dir = tempfile.mkdtemp(prefix="amv_stt_")
+            out_base = os.path.join(out_dir, "result")
             cmd = [
                 binary,
                 "-m", model_path,
                 "-l", self.lang,
                 "-t", str(self.threads),
                 "-oj",  # output JSON
+                "-of", out_base,
                 "-f", wav_path,
             ]
 
@@ -422,6 +438,11 @@ class WhisperEngine(Engine):
                     import shlex
                     cmd.extend(shlex.split(extra_args))
 
+            # The last -of wins: a user who names one keeps the files there
+            named = [value for flag, value in zip(cmd, cmd[1:]) if flag in ("-of", "--output-file")][-1]
+            if named == out_base and self._FILE_OUTPUT_FLAGS.intersection(cmd):
+                raise ValueError("Output files asked for in extra_args need a place: add '-of <path without extension>'.")
+
             logger.info("Running whisper.cpp: %s", " ".join(cmd))
             result = run_isolated(cmd, env=run_env)
 
@@ -429,6 +450,7 @@ class WhisperEngine(Engine):
                 raise RuntimeError(
                     f"whisper.cpp exited with code {result.returncode}: "
                     f"{result.stderr}"
+                    f"{ModelHub.checksum_note('whisper', self.model, model_path)}"
                 )
 
             # Strict Zero-Silent-Fallback Verification of Vulkan backend in GPU mode
@@ -462,8 +484,8 @@ class WhisperEngine(Engine):
                         code=ErrorCode.VULKAN_DEVICE,
                     )
 
-            # 4. Parse JSON result (written to <wav>.json)
-            json_file = f"{wav_path}.json"
+            # 4. Parse JSON result (written to <out>.json)
+            json_file = f"{named}.json"
             segments: List[Segment] = []
             full_text = ""
 
@@ -471,13 +493,9 @@ class WhisperEngine(Engine):
                 with open(json_file, "r", encoding="utf-8", errors="replace") as fh:
                     segments = self._parse_whisper_json(fh.read())
                 full_text = " ".join(s.text for s in segments)
-                try:
-                    os.remove(json_file)
-                except OSError as _tmp_del_err:
-                    import logging; logging.getLogger(__name__).debug("temp file cleanup OSError: %s", _tmp_del_err)
 
-            # Fallback: parse stdout directly if JSON was missing or empty
-            if not segments and result.stdout:
+            # Without a JSON file, the timestamped lines on stdout are the result
+            else:
                 import re
                 pattern = re.compile(r"\[(\d{2}):(\d{2}):([\d\.]+)\s*-->\s*(\d{2}):(\d{2}):([\d\.]+)\]\s*(.*)")
                 for line in result.stdout.splitlines():
@@ -489,11 +507,11 @@ class WhisperEngine(Engine):
                         txt = txt.strip()
                         if txt:
                             segments.append(Segment(start=t0, end=t1, text=txt))
-                if segments:
-                    full_text = " ".join(s.text for s in segments)
-                elif result.stdout.strip():
-                    full_text = result.stdout.strip()
-                    segments = [Segment(start=0.0, end=0.0, text=full_text)]
+                if not segments:
+                    raise InferenceExecutionError(
+                        f"whisper.cpp ended without a result for '{audio_path}': {result.stderr.strip()[-2000:]}"
+                    )
+                full_text = " ".join(s.text for s in segments)
 
             return TranscriptResult(
                 text=full_text,
@@ -501,12 +519,8 @@ class WhisperEngine(Engine):
                 segments=segments,
             )
         finally:
-            json_file = f"{wav_path}.json"
-            if os.path.exists(json_file):
-                try:
-                    os.remove(json_file)
-                except OSError as _tmp_del_err:
-                    import logging; logging.getLogger(__name__).debug("temp file cleanup OSError: %s", _tmp_del_err)
+            if out_dir:
+                shutil.rmtree(out_dir, onerror=lambda _f, path, info: logger.warning("Temporary file not removed: %s (%s)", path, info[1]))
             if is_temp_wav and os.path.exists(wav_path):
                 try:
                     os.remove(wav_path)

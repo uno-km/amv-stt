@@ -3,6 +3,7 @@
 import os
 import sys
 from amv_stt import create_engine
+from amv_stt.cli.transcribe import refuse_overwriting_input, require_audio_file
 from amv_stt.export.json_export import save_json, to_json
 from amv_stt.export.rttm import save_rttm, to_rttm
 from amv_stt.platform.installer import EngineInstaller
@@ -71,6 +72,9 @@ def format_timestamp(seconds: float) -> str:
 
 
 def run_diarize(args):
+    require_audio_file(args.file)
+    refuse_overwriting_input(args.output, args.file)
+
     # Interactive check for diarization models
     ensure_diarization_installed_interactive()
 
