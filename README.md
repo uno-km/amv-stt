@@ -18,7 +18,7 @@
 ## Installation and quick start
 
 ```bash
-pkg install python ffmpeg
+pkg install python python-numpy ffmpeg   # numpy: live speaker labels
 pip install amv-stt
 amv-stt install                      # whisper.cpp binary (Android ARM64) and the tiny model
 amv-stt demo --model tiny            # downloads a 1-minute English sample and transcribes it

@@ -16,7 +16,9 @@ from amv_stt.exceptions import RuntimeRequiredError
 
 
 def _run_cli():
-    parser = argparse.ArgumentParser(description="Termux STT - On-device Speech-to-Text Framework")
+    parser = argparse.ArgumentParser(description="AMV-STT - on-device speech-to-text")
+    from amv_stt import __version__
+    parser.add_argument("--version", action="version", version=f"amv-stt {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # Common parent parser for shared arguments

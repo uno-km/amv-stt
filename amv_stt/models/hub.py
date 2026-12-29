@@ -140,7 +140,8 @@ class ModelHub:
 
         import ssl
         ctx = ssl.create_default_context()
-        headers = {"User-Agent": "amv-stt/1.1.3"}
+        from amv_stt import __version__
+        headers = {"User-Agent": f"amv-stt/{__version__}"}
         req = urllib.request.Request(url, headers=headers)
 
         try:

@@ -8,9 +8,15 @@ single-stream diarization by dynamically profiling speaker voiceprints (CAM++)
 and scanning long turns with a sliding window to detect concurrent / backchannel speech.
 """
 
+from __future__ import annotations
+
 import logging
 from typing import Any, Dict, List, Optional, Tuple
-import numpy as np
+
+try:
+    import numpy as np
+except ImportError:  # only this step needs it; transcription and speaker turns work without
+    np = None
 
 logger = logging.getLogger(__name__)
 

@@ -40,6 +40,8 @@ def _resolve_package_version() -> Optional[str]:
 class EngineInstaller:
     """Automated installer for native dependencies and C++ engines."""
 
+    DIARIZATION_MODELS = ("pyannote-segmentation-3-0", "3dspeaker-campplus")
+
     @classmethod
     def get_candidate_whisper_urls(cls) -> List[str]:
         """Generate dynamic SSOT candidate URLs for standard pure-CPU / Vulkan engine."""
@@ -312,8 +314,6 @@ class EngineInstaller:
     @classmethod
     def install_sherpa_onnx(cls, force: bool = False, dedicate: bool = False, **kwargs) -> bool:
         """Install prebuilt sherpa-onnx binaries and initialize cache directories."""
-        model_dir = XDG_CACHE_HOME / "amv-stt" / "models" / "sherpa"
-        model_dir.mkdir(parents=True, exist_ok=True)
         sherpa_bin = PREFIX_BIN / "sherpa-onnx-offline"
 
         if dedicate and sherpa_bin.is_symlink():
@@ -363,21 +363,9 @@ class EngineInstaller:
 
     @classmethod
     def check_diarization_installed(cls) -> bool:
-        """Check if neural diarization models (PyAnnote + CAM++) are present in cache."""
-        model_dir = XDG_CACHE_HOME / "amv-stt" / "models" / "sherpa"
-        # Check CAM++
-        has_campplus = (
-            (model_dir / "3dspeaker-campplus").exists()
-            or any(model_dir.glob("*campplus*.onnx"))
-            or (model_dir / "3dspeaker_speech_campplus_sv_zh-cn_16k-common.onnx").exists()
-        )
-        # Check PyAnnote
-        has_pyannote = (
-            (model_dir / "sherpa-onnx-pyannote-segmentation-3-0").exists()
-            or any(model_dir.glob("*pyannote*.onnx"))
-            or any(model_dir.glob("*segmentation*.onnx"))
-        )
-        return bool(has_campplus and has_pyannote)
+        """Whether both diarization models are where ModelHub stores and looks for them."""
+        from ..models.hub import ModelHub
+        return all(ModelHub.check_model_installed("sherpa", name) for name in cls.DIARIZATION_MODELS)
 
     @classmethod
     def check_engine_installed(cls, engine: str) -> bool:
