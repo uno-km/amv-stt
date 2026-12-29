@@ -88,31 +88,34 @@ class ModelHub:
         size_str = info.get("size", "Unknown size")
         desc_str = info.get("description", model_name)
 
-        print("\n" + "=" * 65)
-        print(f"[!] Target model '{model_name}' for engine '{engine}' is not downloaded yet.")
-        print(f"    - Approximate Size: ~{size_str}")
-        print(f"    - Description: {desc_str}")
-        print("=" * 65)
+        def say(text: str, end: str = "\n") -> None:  # stdout is for the transcript
+            print(text, end=end, file=sys.stderr, flush=True)
 
-        import sys
+        say("\n" + "=" * 65)
+        say(f"[!] Target model '{model_name}' for engine '{engine}' is not downloaded yet.")
+        say(f"    - Approximate Size: ~{size_str}")
+        say(f"    - Description: {desc_str}")
+        say("=" * 65)
+
         if sys.stdin.isatty():
+            say(f"Would you like to download '{model_name}' now? [Y/n]: ", end="")
             try:
-                choice = input(f"Would you like to download '{model_name}' now? [Y/n]: ").strip().lower()
-            except (EOFError, KeyboardInterrupt):
-                print("\nOperation cancelled.")
+                choice = input().strip().lower()
+            except EOFError:
+                say("\nOperation cancelled.")
                 sys.exit(1)
 
             if choice in ("", "y", "yes"):
-                print(f"\n[*] Starting download for '{model_name}'...")
+                say(f"\n[*] Starting download for '{model_name}'...")
                 cls.ensure_model(engine, model_name)
-                print(f"[+] Model '{model_name}' successfully provisioned!\n")
+                say(f"[+] Model '{model_name}' successfully provisioned!\n")
                 return True
             else:
-                print(f"\n[-] Model download skipped. To download manually, run:")
-                print(f"    amv-stt models download {engine} --model {model_name}\n")
+                say("\n[-] Model download skipped. To download manually, run:")
+                say(f"    amv-stt models download {engine} --model {model_name}\n")
                 sys.exit(1)
         else:
-            print(f"[*] Non-interactive environment detected. Auto-provisioning model '{model_name}'...")
+            say(f"[*] Non-interactive environment detected. Auto-provisioning model '{model_name}'...")
             cls.ensure_model(engine, model_name)
             return True
 
@@ -138,7 +141,7 @@ class ModelHub:
             except OSError:
                 pass
 
-        print(f"Downloading model from {url} to {dest}...")
+        print(f"Downloading model from {url} to {dest}...", file=sys.stderr)
 
         import ssl
         ctx = ssl.create_default_context()
@@ -160,9 +163,13 @@ class ModelHub:
                     if total_size > 0:
                         percent = int(downloaded * 100 / total_size)
                         if percent % 20 == 0:
-                            print(f"\rDownloading: {percent}% ({downloaded // (1024*1024)}MB / {total_size // (1024*1024)}MB)", end="", flush=True)
+                            print(f"\rDownloading: {percent}% ({downloaded // (1024*1024)}MB / {total_size // (1024*1024)}MB)", end="", file=sys.stderr, flush=True)
 
-            print("\nDownload complete.")
+            # read() returns b"" for a cut connection too: only the length tells the two apart
+            if total_size > 0 and downloaded != total_size:
+                raise OSError(f"The download ended early: {downloaded} of {total_size} bytes.")
+
+            print("\nDownload complete.", file=sys.stderr)
 
             if sha256 and not cls.verify_integrity(part_dest, sha256):
                 if os.path.exists(part_dest):
@@ -173,7 +180,7 @@ class ModelHub:
                 os.remove(dest)
             os.replace(part_dest, dest)
             return dest
-        except Exception:
+        except BaseException:  # Ctrl+C included: no half file stays behind
             if os.path.exists(part_dest):
                 try:
                     os.remove(part_dest)
@@ -182,22 +189,25 @@ class ModelHub:
             raise
 
     @classmethod
-    def ensure_model(cls, engine: str, model_name: str, url: str = "", sha256: str = "") -> str:
-        """Get model path, downloading it if necessary."""
+    def ensure_model(cls, engine: str, model_name: str, url: str = "", sha256: str = "",
+                     *, dest: str = "", force: bool = False) -> str:
+        """Get model path, downloading it if necessary.
+
+        ``dest`` names another place for the file, ``force`` downloads it even if it is there.
+        """
         # 1. Direct local file or directory path support (Custom fine-tuned / ONNX model folders / GGML models)
         if os.path.exists(model_name):
             return os.path.abspath(model_name)
 
-        dest = cls._get_model_path(engine, model_name)
-        if os.path.exists(dest) and (os.path.isdir(dest) or os.path.getsize(dest) > 0):
+        dest = dest or cls._get_model_path(engine, model_name)
+        if not force and os.path.exists(dest) and (os.path.isdir(dest) or os.path.getsize(dest) > 0):
             if os.path.isfile(dest):
                 extracted = cls._maybe_extract_archive(dest)
                 if extracted:
                     return extracted
-            if sha256 and not cls.verify_integrity(dest, sha256):
-                print("Model corrupted, redownloading...")
-                return cls.download_model(url, dest, sha256)
-            return dest
+            if not sha256 or cls.verify_integrity(dest, sha256):
+                return dest
+            print("Model corrupted, redownloading...", file=sys.stderr)
 
         # If URL not provided, look up from registry
         candidate_urls = []
@@ -247,7 +257,7 @@ class ModelHub:
                 return extracted_dir or downloaded_file
             except Exception as exc:
                 last_err = exc
-                print(f"[-] Mirror download failed for {cand_url}: {exc}")
+                print(f"[-] Mirror download failed for {cand_url}: {exc}", file=sys.stderr)
                 continue
 
         raise ValueError(f"Failed to download model '{model_name}' from any candidate URL: {last_err}")
@@ -284,15 +294,34 @@ class ModelHub:
         if os.path.exists(extract_dest) and os.path.isdir(extract_dest) and os.listdir(extract_dest):
             return extract_dest
 
-        print(f"Extracting archive {archive_path} to {extract_dest}...")
-        os.makedirs(extract_dest, exist_ok=True)
-        if is_tar or archive_name.endswith((".tar.bz2", ".tar.gz", ".tar")):
-            mode = "r:bz2" if archive_name.endswith(".tar.bz2") else ("r:gz" if archive_name.endswith(".tar.gz") else "r:*")
-            with tarfile.open(archive_path, mode) as tar:
-                tar.extractall(path=extract_dest)
-        elif is_zip or archive_name.endswith(".zip"):
-            with zipfile.ZipFile(archive_path, "r") as zf:
-                zf.extractall(path=extract_dest)
+        print(f"Extracting archive {archive_path} to {extract_dest}...", file=sys.stderr)
+        # Unpacked under another name first: a folder with the final name is always complete
+        part_dest = extract_dest + ".part"
+        if os.path.exists(part_dest):
+            shutil.rmtree(part_dest)
+        os.makedirs(part_dest)
+        try:
+            if is_tar or archive_name.endswith((".tar.bz2", ".tar.gz", ".tar")):
+                mode = "r:bz2" if archive_name.endswith(".tar.bz2") else ("r:gz" if archive_name.endswith(".tar.gz") else "r:*")
+                with tarfile.open(archive_path, mode) as tar:
+                    tar.extractall(path=part_dest)
+            elif is_zip or archive_name.endswith(".zip"):
+                with zipfile.ZipFile(archive_path, "r") as zf:
+                    zf.extractall(path=part_dest)
+        except (tarfile.TarError, zipfile.BadZipFile, EOFError, OSError) as exc:
+            shutil.rmtree(part_dest)
+            if getattr(exc, "errno", None) is not None:  # disk full and the like: the archive may be fine
+                raise
+            os.remove(archive_path)
+            raise ValueError(
+                f"The downloaded archive {archive_path} is broken and was removed ({exc}). Run again to download it."
+            ) from exc
+        except BaseException:
+            shutil.rmtree(part_dest)
+            raise
+        if os.path.isdir(extract_dest):
+            os.rmdir(extract_dest)  # empty, or it was returned above
+        os.replace(part_dest, extract_dest)
 
         # If archive had a single top-level folder, point to it
         entries = os.listdir(extract_dest)

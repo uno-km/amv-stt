@@ -520,7 +520,10 @@ class WhisperEngine(Engine):
             )
         finally:
             if out_dir:
-                shutil.rmtree(out_dir, onerror=lambda _f, path, info: logger.warning("Temporary file not removed: %s (%s)", path, info[1]))
+                try:
+                    shutil.rmtree(out_dir)
+                except OSError as _tmp_del_err:
+                    logger.warning("Temporary folder not removed: %s", _tmp_del_err)
             if is_temp_wav and os.path.exists(wav_path):
                 try:
                     os.remove(wav_path)
