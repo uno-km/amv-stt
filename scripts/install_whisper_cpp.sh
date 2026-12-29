@@ -1,30 +1,27 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
-set -e
+#
+# Builds whisper-cli (CPU) on this device. "amv-stt-install" downloads a finished one and is faster.
+set -euo pipefail
 
-echo "Installing whisper.cpp dependencies..."
-pkg install -y cmake make git clang
-
+VERSION="${WHISPER_CPP_VERSION:-v1.9.6}"
 PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
-mkdir -p "$PREFIX/bin" "$PREFIX/lib"
 
-git clone https://github.com/ggml-org/whisper.cpp.git /tmp/whisper.cpp || true
-cd /tmp/whisper.cpp
+pkg install -y cmake ninja git clang
 
-# 1. Provision amv-runtime
-if command -v pip >/dev/null 2>&1; then
-    pip install amv-runtime || true
-fi
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/amv-stt-src.XXXXXXXX")"
+trap 'rm -rf -- "$BUILD_DIR"' EXIT INT TERM HUP
+git clone --quiet --depth 1 --branch "$VERSION" https://github.com/ggml-org/whisper.cpp.git "$BUILD_DIR/src"
+cd "$BUILD_DIR/src"
 
-# 2. Build whisper.cpp
-cmake -B build -DWHISPER_NEON=ON -DGGML_VULKAN=ON -DCMAKE_BUILD_TYPE=Release 2>/dev/null || \
-cmake -B build -DWHISPER_NEON=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
+# One complete program: libraries of other engines in $PREFIX/lib have the same names (libggml.so and others).
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF \
+    -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF
+cmake --build build --target whisper-cli -j4
 
-find build -name "*.so*" -type f -exec cp -f {} "$PREFIX/lib/" \; 2>/dev/null || true
-cp build/bin/main "$PREFIX/bin/whisper-cli" 2>/dev/null || cp build/bin/whisper-cli "$PREFIX/bin/whisper-cli" 2>/dev/null || true
+build/bin/whisper-cli --help >/dev/null 2>&1 || { echo "[ERROR] The new whisper-cli does not run on this device." >&2; exit 1; }
+mkdir -p "$PREFIX/bin"
+install -m 0755 build/bin/whisper-cli "$PREFIX/bin/whisper-cli"
 ln -sf "$PREFIX/bin/whisper-cli" "$PREFIX/bin/whisper-cpp"
-chmod 0755 "$PREFIX/bin/whisper-cli"
-chmod 0755 "$PREFIX/lib/"*.so* 2>/dev/null || true
-echo "whisper.cpp installed to $PREFIX/bin"
+echo "whisper.cpp $VERSION was built, runs on this device and is installed as $PREFIX/bin/whisper-cli"
