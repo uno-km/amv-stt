@@ -107,7 +107,7 @@ amv-stt benchmark --audio meeting.wav --model tiny
 amv-stt doctor
 ```
 
-The microphone is read with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app). Online speaker labels need `--engine hybrid` or `--engine sherpa`. `app` can be opened on this device only (`http://localhost:8765`). `--host 0.0.0.0` opens it to the network: there is no login, so everyone there can start the microphone and read the transcript; give `--allow-host NAME` if you open it by a name instead of an address.
+`listen` records with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app; `ffmpeg` converts the recording). `listen --diarize`, `live` and `app` read the microphone with `ffmpeg` (or `parec`/`arecord`) and use `termux-microphone-record` when that gives no audio. `listen --diarize` and `live` label speakers with `--engine whisper` or `hybrid`; sherpa has no live labels. `app` can be opened on this device only (`http://localhost:8765`). `--host 0.0.0.0` opens it to the network: there is no login, so everyone there can start the microphone and read the transcript; give `--allow-host NAME` if you open it by a name instead of an address.
 
 ## Options
 

@@ -16,6 +16,21 @@
 - The Node.js hint no longer names `@unokm/ameva-runtime`, a package that was never published.
 - `diarize --format json` no longer prints a status line on stdout before the JSON; the Node `hybrid` engine's `diarize()` returned that whole output as one text segment.
 - The Node `hybrid` engine passes `lang` and `model` on instead of ignoring them.
+- Transcribing no longer overwrites or deletes a `<audio>.json` file next to your audio, and an old one is not returned as the result.
+- `--output` can no longer be the input audio, and `models remove` only removes models, not any path.
+- A download that was cut off or a broken archive is refused and does not count as installed. Progress is printed on stderr.
+- `download_model()` and `resolve_model_path()` work; they raised an error before.
+- `install` exits with status 1 when a part failed; `benchmark` with a missing file does too; Ctrl+C ends with status 130.
+- Unreadable or missing engine output is an error; an empty transcript is noted on stderr.
+- A missing `ffmpeg` or `whisper-cli` is named as such, not as a missing audio file.
+- Only the result is printed on stdout; messages and errors go to stderr.
+- Node.js: failures reject (also a missing Python), a path may start with `-`, all parts find Python the same way (`PYTHON` overrides it).
+- `live` and `listen --diarize` tell speakers apart with the default engine.
+- A microphone that fails says why and exits with an error; `termux-microphone-record` is used when `ffmpeg` gives no audio.
+- `amv-stt app` uses `--threads` and `--device`, transcribes the queued speech after "stop", and reloading the page no longer fills up its places.
+- `amv-stt app --host ::1` starts, and a request with an unreadable address gets an error answer.
+- Unusable numbers for options are refused; `transcribe()` takes `pathlib.Path`; subtitle times never show 60 seconds.
+- Component protocol: activate and deactivate no longer fail, and `instance start` says that there is no resident worker.
 - README: commands and examples rewritten to what the code does; claims about TS-VAD overlap resolution (not called by any pipeline) removed.
 
 ---
