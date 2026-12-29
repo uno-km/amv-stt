@@ -1,5 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
+import sys
+
 from amv_stt import create_engine
 from amv_stt.export.json_export import save_json, to_json
 from amv_stt.export.srt import save_srt, to_srt
@@ -16,7 +18,7 @@ def resolve_safe_output_path(path: str) -> str:
         fallback_dir = os.environ.get("TMPDIR") or os.path.expanduser("~/tmp") or "."
         os.makedirs(fallback_dir, exist_ok=True)
         safe_path = os.path.join(fallback_dir, p.name)
-        print(f"[*] Notice: Root '/tmp' is read-only on Android. Safe redirected output to: '{safe_path}'")
+        print(f"[*] Notice: Root '/tmp' is read-only on Android. Safe redirected output to: '{safe_path}'", file=sys.stderr)
         return safe_path
     out_dir = os.path.dirname(os.path.abspath(path))
     if out_dir:
@@ -29,6 +31,12 @@ def refuse_overwriting_input(output: str, audio: str) -> None:
     import os
     if output and os.path.exists(output) and os.path.exists(audio) and os.path.samefile(output, audio):
         raise ValueError(f"--output is the input audio file '{audio}'. It would be overwritten; name another file.")
+
+
+def note_if_empty(text: str, audio: str) -> None:
+    """Silence is a valid result, but an empty output alone does not say that it was one."""
+    if not text.strip():
+        print(f"[!] No speech was recognized in '{audio}'. The transcript is empty.", file=sys.stderr)
 
 
 def require_audio_file(audio: str) -> None:
@@ -89,9 +97,10 @@ def run_transcribe(args):
     )
 
     if getattr(args, "verbose", False):
-        print(f"Transcribing {args.file} using {args.engine} with config {engine.get_info()}...")
+        print(f"Transcribing {args.file} using {args.engine} with config {engine.get_info()}...", file=sys.stderr)
 
     result = engine.transcribe(args.file, **extra_kwargs)
+    note_if_empty(result.text, args.file)
 
     if args.output:
         out_path = resolve_safe_output_path(args.output)
@@ -104,7 +113,7 @@ def run_transcribe(args):
         else:
             with open(out_path, "w", encoding="utf-8") as f:
                 f.write(result.text)
-        print(f"Output saved to {out_path}")
+        print(f"Output saved to {out_path}", file=sys.stderr)
     else:
         if args.format == "srt":
             print(to_srt(result))

@@ -5,6 +5,7 @@
 Provisions ffmpeg, whisper.cpp with ARM NEON / Vulkan, and Sherpa-ONNX Diarization models.
 """
 
+import importlib.util
 import logging
 import os
 import shutil
@@ -358,6 +359,11 @@ class EngineInstaller:
             print(f"[-] Failed to download 3dspeaker-campplus: {e}")
             return False
 
+        # The models are of no use without something that runs them
+        if not sherpa_ok and importlib.util.find_spec("sherpa_onnx") is None:
+            print("[-] The models are there, but no sherpa-onnx program or Python module to run them.")
+            return False
+
         print("\n[+] Neural speaker diarization models and runtimes are fully provisioned!")
         return True
 
@@ -400,10 +406,11 @@ class EngineInstaller:
     @classmethod
     def install_standard(cls) -> Dict[str, bool]:
         """Default Lightweight installation: ffmpeg + whisper.cpp + default tiny model."""
-        cls.install_system_dependencies()
+        ffmpeg_ok = cls.install_system_dependencies()
         whisper_ok = cls.install_whisper_cpp()
         model_ok = cls.install_default_model() if whisper_ok else False
         return {
+            "ffmpeg": ffmpeg_ok,
             "whisper": whisper_ok,
             "model(tiny)": model_ok,
         }
@@ -411,12 +418,13 @@ class EngineInstaller:
     @classmethod
     def install_all(cls, *args, **kwargs) -> Dict[str, bool]:
         """Full installation: ffmpeg + whisper + sherpa STT + Diarization (PyAnnote & CAM++)."""
-        cls.install_system_dependencies()
+        ffmpeg_ok = cls.install_system_dependencies()
         whisper_ok = cls.install_whisper_cpp()
         sherpa_ok = cls.install_sherpa_onnx()
         diar_ok = cls.install_diarization()
         model_ok = cls.install_default_model() if whisper_ok else False
         return {
+            "ffmpeg": ffmpeg_ok,
             "whisper": whisper_ok,
             "sherpa": sherpa_ok,
             "diarization": diar_ok,
@@ -464,6 +472,10 @@ def main(args=None):
         status = "[OK]" if ok else "[FAILED]"
         print(f" - {comp:12s} : {status}")
 
+    failed = [comp for comp, ok in results.items() if not ok]
+    if failed:
+        print(f"\n[-] Setup incomplete. Failed: {', '.join(failed)}", file=sys.stderr)
+        sys.exit(1)
     print("\n[+] Setup complete. Run 'amv-stt doctor' to verify system health.")
 
 

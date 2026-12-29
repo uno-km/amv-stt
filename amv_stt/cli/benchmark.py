@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
 import os
+import sys
 import time
 
 from amv_stt import create_engine
@@ -13,11 +14,11 @@ def run_benchmark(args):
     except ImportError:
         psutil = None
     if not os.path.exists(args.audio):
-        print(f"Error: Audio file {args.audio} not found.")
-        return
+        print(f"Error: Audio file {args.audio} not found.", file=sys.stderr)
+        sys.exit(1)
 
     engine_name = getattr(args, "engine", "whisper")
-    print(f"Starting benchmark on {args.audio} with {engine_name} engine...")
+    print(f"Starting benchmark on {args.audio} with {engine_name} engine...", file=sys.stderr)
 
     # Extract actual audio duration via multi-stage inspection (Zero Fake Duration)
     audio_duration = None

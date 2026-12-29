@@ -36,22 +36,22 @@ def run_models(args):
                 model_name = extra_args[0]
 
         if not model_name:
-            print("[-] Error: Please specify a model name to download with --model <name> or 'models download [engine] <model>'.")
+            print("[-] Error: Please specify a model name to download with --model <name> or 'models download [engine] <model>'.", file=sys.stderr)
             sys.exit(1)
 
-        print(f"[*] Downloading model '{model_name}' for engine '{engine_name}'...")
+        print(f"[*] Downloading model '{model_name}' for engine '{engine_name}'...", file=sys.stderr)
         try:
             path = ModelHub.ensure_model(engine_name, model_name)
             print(f"[+] Model successfully downloaded to: {path}")
         except RuntimeRequiredError:
             raise
         except Exception as e:
-            print(f"[-] Download failed: {e}")
+            print(f"[-] Download failed: {e}", file=sys.stderr)
             sys.exit(1)
 
     elif action == "remove":
         if not args.model:
-            print("[-] Error: Please specify a model name to remove with --model <name>.")
+            print("[-] Error: Please specify a model name to remove with --model <name>.", file=sys.stderr)
             sys.exit(1)
         engine_name = getattr(args, "engine", "whisper")
         print(f"[*] Removing model '{args.model}' from engine '{engine_name}'...")

@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
+import contextlib
 import os
 import sys
 from amv_stt import create_engine
-from amv_stt.cli.transcribe import refuse_overwriting_input, require_audio_file
+from amv_stt.cli.transcribe import note_if_empty, refuse_overwriting_input, require_audio_file
 from amv_stt.export.json_export import save_json, to_json
 from amv_stt.export.rttm import save_rttm, to_rttm
 from amv_stt.platform.installer import EngineInstaller
@@ -18,7 +19,7 @@ def resolve_safe_output_path(path: str) -> str:
         fallback_dir = os.environ.get("TMPDIR") or os.path.expanduser("~/tmp") or "."
         os.makedirs(fallback_dir, exist_ok=True)
         safe_path = os.path.join(fallback_dir, p.name)
-        print(f"[*] Notice: Root '/tmp' is read-only on Android. Safe redirected output to: '{safe_path}'")
+        print(f"[*] Notice: Root '/tmp' is read-only on Android. Safe redirected output to: '{safe_path}'", file=sys.stderr)
         return safe_path
     out_dir = os.path.dirname(os.path.abspath(path))
     if out_dir:
@@ -31,6 +32,11 @@ def ensure_diarization_installed_interactive() -> bool:
     if EngineInstaller.check_diarization_installed():
         return True
 
+    with contextlib.redirect_stdout(sys.stderr):  # stdout is for the transcript
+        return _offer_diarization_install()
+
+
+def _offer_diarization_install() -> bool:
     print("\n" + "=" * 65)
     print("[!] Neural Speaker Diarization runtimes / models are not installed.")
     print("    Required models: PyAnnote 3.0 (~15MB) + 3D-Speaker CAM++ (~28MB)")
@@ -39,7 +45,7 @@ def ensure_diarization_installed_interactive() -> bool:
     if sys.stdin.isatty():
         try:
             choice = input("Would you like to download and install them now? [y/N]: ").strip().lower()
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
             print("\nOperation cancelled.")
             sys.exit(1)
 
@@ -108,6 +114,7 @@ def run_diarize(args):
 
     print(f"[*] Diarizing '{args.file}' using engine='{target_engine}' (model='{target_model}', device='{req_device}', speed_mode='{speed_mode}') with {args.speakers} speakers...", file=sys.stderr)
     result = engine.diarize(args.file, num_speakers=args.speakers)
+    note_if_empty("".join(seg.text for seg in result.segments), args.file)
 
     if args.output:
         out_path = resolve_safe_output_path(args.output)
@@ -121,7 +128,7 @@ def run_diarize(args):
                     t_start = format_timestamp(seg.start)
                     t_end = format_timestamp(seg.end)
                     f.write(f"[{seg.speaker}] [{t_start} -> {t_end}] {seg.text}\n")
-        print(f"Output saved to {out_path}")
+        print(f"Output saved to {out_path}", file=sys.stderr)
     else:
         if args.format == "rttm":
             print(to_rttm(result))

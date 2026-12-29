@@ -48,14 +48,14 @@ def ensure_demo_audio() -> str:
         return str(cached_file)
 
     # 3. On-demand download
-    print("[*] Demo audio not found locally. Downloading standard benchmark audio (jfk_1min.wav)...")
+    print("[*] Demo audio not found locally. Downloading standard benchmark audio (jfk_1min.wav)...", file=sys.stderr)
     download_urls = [PRIMARY_SAMPLE_URL, FALLBACK_SAMPLE_URL]
     download_success = False
     last_error = None
 
     for url in download_urls:
         try:
-            print(f"[*] Fetching: {url}")
+            print(f"[*] Fetching: {url}", file=sys.stderr)
             req = urllib.request.Request(
                 url,
                 headers={"User-Agent": "amv-stt-demo/1.1.8"}
@@ -66,7 +66,7 @@ def ensure_demo_audio() -> str:
                     with open(cached_file, "wb") as f:
                         f.write(data)
                     download_success = True
-                    print(f"[+] Successfully cached benchmark audio to: {cached_file} ({len(data):,} bytes)")
+                    print(f"[+] Successfully cached benchmark audio to: {cached_file} ({len(data):,} bytes)", file=sys.stderr)
                     break
                 else:
                     last_error = f"Incomplete download ({len(data)} bytes)"
@@ -74,7 +74,7 @@ def ensure_demo_audio() -> str:
             raise
         except Exception as err:
             last_error = err
-            print(f"[-] Mirror fetch failed ({url}): {err}")
+            print(f"[-] Mirror fetch failed ({url}): {err}", file=sys.stderr)
 
     if not download_success or not cached_file.is_file():
         print(f"[!] Error: Failed to acquire demo audio file: {last_error}", file=sys.stderr)
@@ -95,11 +95,11 @@ def run_demo(args):
     if getattr(args, "lang", None) == "ko" and not getattr(args, "_explicit_lang", False):
         args.lang = "en"
 
-    print("=" * 60)
-    print("  amv-stt :: Zero-Configuration Demo")
-    print(f"  Target Audio : {audio_path}")
-    print(f"  Language     : {args.lang}")
-    print(f"  Engine       : {args.engine}")
-    print("=" * 60)
+    print("=" * 60, file=sys.stderr)
+    print("  amv-stt :: Zero-Configuration Demo", file=sys.stderr)
+    print(f"  Target Audio : {audio_path}", file=sys.stderr)
+    print(f"  Language     : {args.lang}", file=sys.stderr)
+    print(f"  Engine       : {args.engine}", file=sys.stderr)
+    print("=" * 60, file=sys.stderr)
 
     run_transcribe(args)

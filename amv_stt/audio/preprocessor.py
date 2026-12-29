@@ -27,6 +27,14 @@ def validate_audio(path: str) -> bool:
     return True
 
 
+def _remove_output(path: str) -> None:
+    if os.path.exists(path):
+        try:
+            os.remove(path)
+        except OSError as rm_err:
+            logger.warning("Failed to remove temporary output '%s': %s", path, rm_err)
+
+
 def _check_pure_wav(path: str, target_sr: int = 16000, target_channels: int = 1) -> bool:
     """Check if audio is already target WAV format using pure Python standard library."""
     try:
@@ -73,13 +81,18 @@ def preprocess(
         "-ac", channels,
         "-ar", str(target_sr),
         "-c:a", "pcm_s16le",
-        "-v", "quiet",
+        "-v", "error",  # only the reason of a failure
         output_path,
     ]
 
     try:
         subprocess.run(cmd, check=True, capture_output=True)
         return output_path
+    except FileNotFoundError as e:
+        _remove_output(output_path)
+        raise FileNotFoundError(
+            "ffmpeg was not found. It converts audio other than 16 kHz mono WAV. Install it: pkg install ffmpeg"
+        ) from e
     except subprocess.CalledProcessError as e:
         # Attempt auto-repair on Termux if libbluray linker error is suspected
         if shutil.which("pkg"):
@@ -90,11 +103,7 @@ def preprocess(
             except Exception as repair_err:
                 logger.debug("Termux ffmpeg package auto-repair failed: %s", repair_err)
 
-        if os.path.exists(output_path):
-            try:
-                os.remove(output_path)
-            except OSError as rm_err:
-                logger.debug("Failed to remove temporary output '%s': %s", output_path, rm_err)
+        _remove_output(output_path)
         err_msg = e.stderr.decode("utf-8", errors="replace") if e.stderr else str(e)
         raise RuntimeError(f"FFmpeg conversion failed: {err_msg}")
 

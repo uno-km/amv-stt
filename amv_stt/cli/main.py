@@ -186,36 +186,36 @@ def _main_impl():
     try:
         _run_cli()
     except FileNotFoundError as e:
-        filename = getattr(e, "filename", None) or str(e)
-        print(f"\n[-] Error: Input audio file not found -> '{filename}'")
-        print("    Please check the file path and ensure the audio file exists.")
+        # Not only the audio can be missing (ffmpeg, whisper-cli, ...): say what the error says
+        missing = f"No such file or program: '{e.filename}'" if e.filename else str(e)
+        print(f"\n[-] Error: {missing}", file=sys.stderr)
         sys.exit(1)
     except PermissionError as e:
         filename = getattr(e, "filename", None) or str(e)
-        print(f"\n[-] Error: Permission denied -> '{filename}'")
-        print("    (Tip: On Android Termux, root '/tmp' is read-only. Please use a local path like './output.srt')")
+        print(f"\n[-] Error: Permission denied -> '{filename}'", file=sys.stderr)
+        print("    (Tip: On Android Termux, root '/tmp' is read-only. Please use a local path like './output.srt')", file=sys.stderr)
         sys.exit(1)
     except ValueError as e:
-        print(f"\n[-] Error: {e}")
+        print(f"\n[-] Error: {e}", file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
-        print("\n[!] Operation cancelled by user.")
-        sys.exit(0)
+        print("\n[!] Operation cancelled by user.", file=sys.stderr)
+        sys.exit(130)
     except RuntimeRequiredError:
         raise
     except Exception as e:
         from amv_stt.exceptions import TermuxSTTError
         if isinstance(e, TermuxSTTError):
-            print(f"\n{e}")
+            print(f"\n{e}", file=sys.stderr)
             sys.exit(getattr(e, "code", 1) if isinstance(getattr(e, "code", None), int) else 1)
         if "--verbose" in sys.argv:
             import traceback
             traceback.print_exc()
         else:
-            print(f"\n[-] Error: {e}")
+            print(f"\n[-] Error: {e}", file=sys.stderr)
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
 
