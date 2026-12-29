@@ -16,7 +16,7 @@ why_challenge_en: "Transcribing and diarizing multi-speaker conversations on edg
 why_challenge_ko: "모바일 및 엣지 단말기에서 다중 화자 음성 인식 및 화자 분리를 수행하려면 2GB 이상의 무거운 PyTorch 런타임, 클라우드 API 호출 비용, 오디오 개인정보 유출 위험 및 심각한 지연시간이 발생합니다."
 
 description_en: "Integrates Whisper.cpp, Vosk, and Sherpa-ONNX with a closed-form pure-Python 128-dimensional X-Vector clustering algorithm that operates in under 80MB RAM with zero cloud egress."
-description_ko: "Whisper.cpp, Vosk, Sherpa-ONNX 3대 네이티브 엔진을 통합하고, 닫힌 형태 순수 Python 128차원 X-Vector 클러스터링을 결합하여 80MB 미만의 초경량 메모리로 100% 온디바이스 실시간 음성인식과 화자 분리를 구현합니다."
+description_ko: "Whisper.cpp, Vosk, Sherpa-ONNX 3대 네이티브 엔진을 통합하고, 닫힌 형태 순수 Python 128차원 X-Vector 클러스터링을 결합하여 80MB 미만의 초경량 메모리로 온디바이스 실시간 음성인식과 화자 분리를 구현합니다."
 
 features:
   - title_en: "Triple STT Engine Integration"
@@ -32,13 +32,13 @@ features:
     desc_en: "Direct pure-Python wave parser integration for standard 16kHz WAVs, bypassing FFmpeg subprocessing with zero Bionic linker errors."
     desc_ko: "표준 16kHz WAV 음원을 순수 Python wave 모듈로 직결 파싱하여 FFmpeg 서브프로세스 호출 오버헤드를 0ms로 단축하고 Bionic 링커 결함을 원천 예방합니다."
   - title_en: "Zero Cloud Egress Audio Privacy"
-    title_ko: "100% 온디바이스 오디오 보안"
+    title_ko: "온디바이스 오디오 보안"
     desc_en: "Audio capture, acoustic feature extraction, and text transcription execute strictly on the local CPU without cloud telemetry leaks."
     desc_ko: "음성 수집, 음향 특징 추출, 텍스트 전사 및 자막 생성이 외부 네트워크 전송 없이 단말기 로컬 CPU에서만 독립 구동됩니다."
   - title_en: "Subprocess Crash Isolation"
     title_ko: "서브프로세스 장애 격리 보호"
     desc_en: "Isolates native C++ binaries within dedicated process pools, ensuring C++ segfaults never compromise the host Python or Node.js runtime."
-    desc_ko: "C++ 네이티브 엔진을 전용 서브프로세스 풀로 완벽 격리하여 C++ 세그멘테이션 폴트가 발생해도 호스트 런타임의 안전성을 100% 보장합니다."
+    desc_ko: "C++ 네이티브 엔진을 전용 서브프로세스 풀로 격리하여 C++ 세그멘테이션 폴트가 발생해도 호스트 런타임의 안전성을 높입니다."
   - title_en: "Mobile Hardware Optimization"
     title_ko: "모바일 하드웨어 최적화"
     desc_en: "Automatic big.LITTLE core thread pinning, Android WakeLock management, and 1-pass greedy decoding preventing thermal throttling."
@@ -172,7 +172,7 @@ benchmarks_body: |
         <td><strong>26.63s</strong></td>
         <td><strong>0.4439x (2.3x Faster)</strong></td>
         <td>27.9 MB</td>
-        <td><span class="status-badge active">100% Ground Truth</span></td>
+        <td><span class="status-badge active">Measured</span></td>
       </tr>
       <tr>
         <td><strong>Galaxy S21 (SD865)</strong></td>
@@ -196,7 +196,7 @@ benchmarks_body: |
       <tr><td>Phase 1: Installation</td><td>Native dependencies, pip/npm 1-click install, doctor check</td><td>6.25</td><td>6.25 pts</td><td>126.55s</td><td><span class="status-badge active">PASS</span></td></tr>
       <tr><td>Phase 2: E2E Execution</td><td>Whisper transcription, SRT export, 128d X-Vector diarization</td><td>6.25</td><td>6.25 pts</td><td>66.36s</td><td><span class="status-badge active">PASS</span></td></tr>
       <tr><td>Phase 3: Edge Defense</td><td>44.1kHz MP3 conversion, C++ crash isolation, Silero-VAD</td><td>6.25</td><td>6.25 pts</td><td>1.31s</td><td><span class="status-badge active">PASS</span></td></tr>
-      <tr><td>Phase 4: Stress & Leak</td><td>Continuous batch transcribing, Zero-leak GC, 0 orphan procs</td><td>6.25</td><td>6.25 pts</td><td>6.82s</td><td><span class="status-badge active">PASS</span></td></tr>
+      <tr><td>Phase 4: Stress & Leak</td><td>Continuous batch transcribing, GC, 0 orphan procs</td><td>6.25</td><td>6.25 pts</td><td>6.82s</td><td><span class="status-badge active">PASS</span></td></tr>
       <tr style="font-weight: bold; background: var(--bg-card, #f8fafc);">
         <td colspan="2">Total Audit Score</td>
         <td>25.00</td>
@@ -291,10 +291,10 @@ changelog:
     title: "Fuzzy Typo Protection & Output Directory Auto-Creation"
     type: "Production Release (Latest)"
     changes:
-      - "Fuzzy Typo Suggestion & Model Discovery: difflib-powered intelligent typo suggestion (Did you mean: tiny?) and full available model catalog display on unrecognized models, terminating safely with 0ms network latency."
+      - "Fuzzy Typo Suggestion & Model Discovery: difflib-powered intelligent typo suggestion (Did you mean: tiny?) and full available model catalog display on unrecognized models, terminating safely without a network request."
       - "Output Directory Auto-Creation: Recursive parent directory provisioning (os.makedirs(out_dir, exist_ok=True)) for all output files (text, srt, vtt, json, rttm), eliminating FileNotFoundError."
       - "Library Overreach & Privileged Escalation Elimination: Completely stripped unprompted su root privilege escalation attempts in mobile_guard.py for strict unrooted Android compliance."
-      - "Zero-Overreach Certification: 100% verified compliance with POSIX process group isolation and Bionic libc sandboxing across all STT inference pipelines."
+      - "Process checks: Checked compliance with POSIX process group isolation and Bionic libc sandboxing across all STT inference pipelines."
   - version: "v1.1.1"
     date: "2026-08-26"
     title: "Direct Local Model Paths & Quantized Models"

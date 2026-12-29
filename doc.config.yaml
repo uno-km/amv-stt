@@ -39,7 +39,7 @@ features:
 - title_en: Subprocess Crash Isolation
   title_ko: 서브프로세스 장애 격리 보호
   desc_en: Isolates native C++ binaries within dedicated process pools, ensuring C++ segfaults never compromise the host Python or Node.js runtime.
-  desc_ko: C++ 네이티브 엔진을 전용 서브프로세스 풀로 완벽 격리하여 C++ 세그멘테이션 폴트가 발생해도 호스트 런타임의 안전성을 신뢰성 높게 보장합니다.
+  desc_ko: C++ 네이티브 엔진을 전용 서브프로세스 풀로 격리하여 C++ 세그멘테이션 폴트가 발생해도 호스트 런타임의 안전성을 신뢰성 높게 보장합니다.
 - title_en: Modular & Interactive Model Provisioning
   title_ko: 모듈식 및 대화형 모델 프로비저닝
   desc_en: Keeps standard installation lightweight while offering on-demand neural diarization installation (--engine diarization / --all) with interactive TTY [y/N] prompts.
@@ -92,7 +92,7 @@ changelog:
   title: Vulkan GPU Acceleration & Explicit OpenCL Declaration Protocol (SCRUM-512)
   type: Historical Release
   changes:
-  - 'Vulkan GPU Default & Explicit OpenCL Protocol: Enforced Vulkan GPU priority for mobile neural inference, routing to OpenCL exclusively when explicitly declared via --device opencl with zero silent fallback.'
+  - 'Vulkan GPU Default & Explicit OpenCL Protocol: Enforced Vulkan GPU priority for mobile neural inference, routing to OpenCL exclusively when explicitly declared via --device opencl without silent fallback.'
   - 'Diarization Multi-Thread Optimization: Injected dynamic multi-threading (--embedding.num-threads=4, --segmentation.num-threads=4) eliminating single-core bottlenecks and slashing latency from 109s to 64s (41% reduction).'
   - 'Hybrid Engine GPU Acceleration: Propagated device and threads parameters directly into WhisperEngine and SherpaDiarizer.'
   - 'Full Monorepo SemVer Parity: Synchronized version 2.0.2 across pyproject.toml, package.json, doc.config.yaml, and SDK manifests.'
