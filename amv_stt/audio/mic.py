@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import wave
 from typing import Iterator, Optional
@@ -18,6 +19,9 @@ from amv_stt.audio.preprocessor import _check_pure_wav, preprocess
 __all__ = ["MicCapture"]
 
 logger = logging.getLogger(__name__)
+
+# Termux has one recorder, and "-q" ends whatever it records: one chunk at a time in this program.
+_PHONE_RECORDER = threading.Lock()
 
 class MicCapture:
     """Capture audio from microphone in Termux."""
@@ -146,9 +150,10 @@ class MicCapture:
                 if shutil.which("termux-microphone-record"):
                     # It refuses a file that exists, and it records AAC, not WAV
                     path = os.path.join(folder, "chunk.m4a")
-                    done = subprocess.run(["termux-microphone-record", "-f", path, "-l", str(max(1, int(actual_duration)))], check=False, capture_output=True, text=True)
-                    time.sleep(actual_duration)
-                    subprocess.run(["termux-microphone-record", "-q"], check=False, capture_output=True)
+                    with _PHONE_RECORDER:
+                        done = subprocess.run(["termux-microphone-record", "-f", path, "-l", str(max(1, int(actual_duration)))], check=False, capture_output=True, text=True)
+                        time.sleep(actual_duration)
+                        subprocess.run(["termux-microphone-record", "-q"], check=False, capture_output=True)
                     output = done.stdout + done.stderr
                 elif shutil.which("ffmpeg"):
                     # Record a short snippet via ffmpeg default audio source

@@ -106,3 +106,36 @@ def test_diarize_with_sherpa_says_which_engine(monkeypatch):
     monkeypatch.setattr(listen, "create_engine", lambda **kw: pytest.fail("created"))
     with pytest.raises(ValueError, match="--engine whisper or hybrid"):
         listen.run_listen(SimpleNamespace(engine="sherpa", diarize=True, duration=0))
+
+
+def test_two_recordings_do_not_use_the_phone_recorder_at_once(programs, monkeypatch, tmp_path):
+    """A new recording starts while the last chunk of the old one is still being taken."""
+    import threading
+
+    busy = tmp_path / "busy"
+    programs("ffmpeg", CONVERT_ONLY)
+    programs("termux-microphone-record", f"""
+import os, sys
+busy = {str(busy)!r}
+if "-q" in sys.argv:
+    os.remove(busy)
+elif os.path.exists(busy):
+    sys.exit("Recording already in progress!")
+else:
+    open(busy, "w").close()
+    open(sys.argv[sys.argv.index("-f") + 1], "wb").write(b"aac audio " * 20)
+""")
+    results = []
+
+    def record():
+        try:
+            results.append(len(next(MicCapture().stream(chunk_sec=0.3))))
+        except Exception as exc:
+            results.append(exc)
+
+    threads = [threading.Thread(target=record) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(30)
+    assert results == [3200] * 3
