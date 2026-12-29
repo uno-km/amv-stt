@@ -189,11 +189,20 @@ def _require_gpu_runtime(requested_device: str) -> None:
         raise RuntimeRequiredError(str(exc)) from exc
 
 
-def _note_cpu_instead(reason: str) -> None:
+MALI_NOTE = "the speech engine is not reliable on Mali GPUs"
+MALI_HINT = "--device vulkan selects the GPU anyway."
+
+
+def is_mali(profile: Any) -> bool:
+    """Measured on a Galaxy S21 (Mali-G78): the Vulkan engine ends with a memory fault, the CPU answers."""
+    return str(getattr(profile, "gpu_family", "")).lower() == "mali"
+
+
+def _note_cpu_instead(reason: str, hint: str = "To enable the GPU: pip install amv-runtime "
+                                              "(https://github.com/uno-km/amv-runtime-releases)") -> None:
     """auto mode: say on stderr that the GPU was not used, so the CPU run is never silent."""
     import sys
-    sys.stderr.write("[amv-stt] GPU not used: %s. This run uses the CPU. "
-                     "To enable the GPU: pip install amv-runtime (https://github.com/uno-km/amv-runtime-releases)\n" % reason)
+    sys.stderr.write("[amv-stt] GPU not used: %s. This run uses the CPU. %s\n" % (reason, hint))
     sys.stderr.flush()
 
 
@@ -239,6 +248,10 @@ def resolve_device(requested_device: str = "auto") -> Tuple[str, int]:
 
     if req == "auto":
         try:
+            from ameva_runtime.core import get_runtime
+            if is_mali(get_runtime().profile):
+                _note_cpu_instead(MALI_NOTE, MALI_HINT)
+                return "cpu", optimal_threads
             from ameva_runtime import vulkan as avr
             if hasattr(avr, "get_or_create_context"):
                 ctx = avr.get_or_create_context("auto")

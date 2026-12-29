@@ -65,7 +65,7 @@ def test_whisper_engine_transcribe_injects_rpc(tmp_path):
 
     from amv_stt.platform.process_pool import SubprocessResult
 
-    def fake_run_isolated(cmd, env=None, timeout_sec=None):
+    def fake_run_isolated(cmd, env=None, timeout=None):
         captured_cmd.extend(cmd)
         return SubprocessResult(
             returncode=0,

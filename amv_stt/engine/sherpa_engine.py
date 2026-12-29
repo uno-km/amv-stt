@@ -62,8 +62,10 @@ class SherpaEngine(Engine):
                 )
                 logger.info("Initialized resident in-memory Sherpa SenseVoice Recognizer")
                 return self._recognizer
+        except ImportError as exc:  # usual on Termux: the command line program does the work
+            logger.debug("sherpa_onnx is not importable (%s); its command line program is used", exc)
         except Exception as exc:
-            logger.debug("sherpa_onnx in-memory recognizer init failed (%s), fallback to CLI", exc)
+            logger.warning("The engine in this process did not start (%s); its command line program is used instead", exc)
         return None
 
     def _get_diarizer(self, num_speakers: int = 2) -> Optional[Any]:
@@ -192,14 +194,22 @@ class SherpaEngine(Engine):
 
     def transcribe(self, audio_path: str, **kwargs: Any) -> TranscriptResult:
         """Transcribe an audio file using resident sherpa-onnx or CLI fallback."""
-        import os
-
         from amv_stt.audio.preprocessor import preprocess
-        from amv_stt.models.hub import ModelHub
-        from amv_stt.platform.process_pool import run_isolated
 
         wav_path = preprocess(audio_path, target_sr=16000, force_mono=True)
-        is_temp_wav = os.path.abspath(wav_path) != os.path.abspath(audio_path)
+        try:
+            return self._transcribe_wav(wav_path)
+        finally:
+            if os.path.abspath(wav_path) != os.path.abspath(audio_path) and os.path.exists(wav_path):
+                try:
+                    os.remove(wav_path)
+                except OSError as exc:
+                    logger.debug("The temporary file %s stays: %s", wav_path, exc)
+
+    def _transcribe_wav(self, wav_path: str) -> TranscriptResult:
+        """The resident engine if there is one, else its command line program, for the same file."""
+        from amv_stt.models.hub import ModelHub
+        from amv_stt.platform.process_pool import run_isolated, time_limit
 
         # 1. High-speed in-memory resident path
         recognizer = self._get_recognizer()
@@ -234,13 +244,7 @@ class SherpaEngine(Engine):
                     duration=audio_dur,
                 )
             except Exception as in_mem_exc:
-                logger.debug("In-memory transcribe fallback to CLI: %s", in_mem_exc)
-            finally:
-                if is_temp_wav and os.path.exists(wav_path):
-                    try:
-                        os.remove(wav_path)
-                    except OSError:
-                        pass
+                logger.warning("The engine in this process failed (%s); its command line program is used instead", in_mem_exc)
 
         # 2. Subprocess CLI fallback path
         model_dir = ModelHub.ensure_model('sherpa', self.model_name)
@@ -248,71 +252,64 @@ class SherpaEngine(Engine):
 
         cmd = self._build_transcribe_cmd(binary, model_dir, wav_path)
 
+        result = run_isolated(cmd, timeout=time_limit(wav_path))
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"sherpa-onnx exited with code {result.returncode}: "
+                f"{result.stderr}"
+            )
+
+        raw_out = result.stdout.strip()
+        text = raw_out
+        segments = []
+
+        # Compute duration from WAV if available
+        import wave
+        audio_dur = 0.0
         try:
-            result = run_isolated(cmd)
-            if result.returncode != 0:
-                raise RuntimeError(
-                    f"sherpa-onnx exited with code {result.returncode}: "
-                    f"{result.stderr}"
-                )
+            with wave.open(wav_path, "rb") as wf:
+                audio_dur = wf.getnframes() / float(wf.getframerate())
+        except Exception:
+            pass
 
-            raw_out = result.stdout.strip()
-            text = raw_out
-            segments = []
+        # Try parsing structured SenseVoice JSON output
+        import json
+        for line in raw_out.splitlines():
+            line = line.strip()
+            if line.startswith("{") and "text" in line:
+                try:
+                    data = json.loads(line)
+                    if "text" in data:
+                        text = data["text"]
+                        tokens = data.get("tokens", [])
+                        timestamps = data.get("timestamps", [])
+                        if tokens and timestamps and len(tokens) == len(timestamps):
+                            for i, (tok, ts) in enumerate(zip(tokens, timestamps)):
+                                tok_clean = tok.strip()
+                                # Filter special tags (<|ko|>, <|NEUTRAL|>, <|Speech|>, <|withitn|>)
+                                if tok_clean.startswith("<|") and tok_clean.endswith("|>"):
+                                    continue
+                                end_ts = timestamps[i + 1] if i + 1 < len(timestamps) else (ts + 0.3)
+                                segments.append(Segment(start=float(ts), end=float(end_ts), text=tok))
+                        break
+                except Exception:
+                    pass
 
-            # Compute duration from WAV if available
-            import wave
-            audio_dur = 0.0
-            try:
-                with wave.open(wav_path, "rb") as wf:
-                    audio_dur = wf.getnframes() / float(wf.getframerate())
-            except Exception:
-                pass
-
-            # Try parsing structured SenseVoice JSON output
-            import json
+        if not segments:
             for line in raw_out.splitlines():
                 line = line.strip()
-                if line.startswith("{") and "text" in line:
-                    try:
-                        data = json.loads(line)
-                        if "text" in data:
-                            text = data["text"]
-                            tokens = data.get("tokens", [])
-                            timestamps = data.get("timestamps", [])
-                            if tokens and timestamps and len(tokens) == len(timestamps):
-                                for i, (tok, ts) in enumerate(zip(tokens, timestamps)):
-                                    tok_clean = tok.strip()
-                                    # Filter special tags (<|ko|>, <|NEUTRAL|>, <|Speech|>, <|withitn|>)
-                                    if tok_clean.startswith("<|") and tok_clean.endswith("|>"):
-                                        continue
-                                    end_ts = timestamps[i + 1] if i + 1 < len(timestamps) else (ts + 0.3)
-                                    segments.append(Segment(start=float(ts), end=float(end_ts), text=tok))
-                            break
-                    except Exception:
-                        pass
+                if line and not line.startswith("{") and not line.startswith("Done") and not line.startswith("Started") and not line.startswith("Elapsed") and not line.startswith("Real time") and not line.startswith("num threads"):
+                    segments.append(Segment(start=0.0, end=audio_dur, text=line))
 
-            if not segments:
-                for line in raw_out.splitlines():
-                    line = line.strip()
-                    if line and not line.startswith("{") and not line.startswith("Done") and not line.startswith("Started") and not line.startswith("Elapsed") and not line.startswith("Real time") and not line.startswith("num threads"):
-                        segments.append(Segment(start=0.0, end=audio_dur, text=line))
+        if not segments and text:
+            segments = [Segment(start=0.0, end=audio_dur, text=text)]
 
-            if not segments and text:
-                segments = [Segment(start=0.0, end=audio_dur, text=text)]
-
-            return TranscriptResult(
-                text=text,
-                language=self.config.language,
-                segments=segments,
-                duration=audio_dur,
-            )
-        finally:
-            if is_temp_wav and os.path.exists(wav_path):
-                try:
-                    os.remove(wav_path)
-                except OSError as _tmp_del_err:
-                    import logging; logging.getLogger(__name__).debug("temp file cleanup OSError: %s", _tmp_del_err)
+        return TranscriptResult(
+            text=text,
+            language=self.config.language,
+            segments=segments,
+            duration=audio_dur,
+        )
 
     def stream_mic(
         self, duration: Optional[float] = None

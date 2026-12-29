@@ -56,6 +56,11 @@ class WhisperEngine(Engine):
 
                 self.runtime = get_runtime()
                 self.router = SmartRouter(self.runtime.profile)
+                if dev_lower == "auto":
+                    from amv_stt.hardware import MALI_HINT, MALI_NOTE, _note_cpu_instead, is_mali
+                    if is_mali(self.runtime.profile):
+                        _note_cpu_instead(MALI_NOTE, MALI_HINT)
+                        self.device = "cpu"
             except ImportError as imp_err:
                 from amv_stt.hardware import _note_cpu_instead, _require_gpu_runtime
                 if dev_lower in ("vulkan", "gpu", "opencl"):
@@ -152,7 +157,7 @@ class WhisperEngine(Engine):
             check_env["LD_LIBRARY_PATH"] = ":".join(parts)
 
         try:
-            res = run_isolated([binary_path, "-h"], env=check_env)
+            res = run_isolated([binary_path, "-h"], timeout=30, env=check_env)
             help_text = (res.stdout or "") + (res.stderr or "")
             flags = {
                 "ngl": "-ngl" in help_text or "--gpu-layers" in help_text,
@@ -282,7 +287,7 @@ class WhisperEngine(Engine):
         from amv_stt.audio.preprocessor import preprocess, ensure_wav_format
         from amv_stt.models.hub import ModelHub
         from amv_stt.hardware import is_termux
-        from amv_stt.platform.process_pool import run_isolated
+        from amv_stt.platform.process_pool import run_isolated, time_limit
 
         # 1. Ensure 16 kHz mono WAV format (avoids ffmpeg if already valid)
         wav_path = ensure_wav_format(audio_path)
@@ -441,7 +446,7 @@ class WhisperEngine(Engine):
                 raise ValueError("Output files asked for in extra_args need a place: add '-of <path without extension>'.")
 
             logger.info("Running whisper.cpp: %s", " ".join(cmd))
-            result = run_isolated(cmd, env=run_env)
+            result = run_isolated(cmd, timeout=time_limit(wav_path), env=run_env)
 
             if result.returncode != 0:
                 raise RuntimeError(

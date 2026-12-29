@@ -7,6 +7,7 @@ import signal
 import subprocess
 import sys
 import time
+import wave
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
@@ -38,6 +39,27 @@ def _end_with_this_program():
             os._exit(1)  # the program ended before the call above
 
     return setup
+
+
+def time_limit(audio_path: str) -> Optional[float]:
+    """Seconds an engine may take for this audio: ten minutes, or sixty times its length if that is more.
+
+    AMV_STT_TIMEOUT sets another number of seconds; 0 means no limit.
+    """
+    wanted = os.environ.get("AMV_STT_TIMEOUT", "").strip()
+    if wanted:
+        try:
+            seconds = float(wanted)
+        except ValueError:
+            seconds = -1.0
+        if not 0 <= seconds < 1e9:
+            raise ValueError(f"AMV_STT_TIMEOUT must be a number of seconds (0 = no limit), not {wanted!r}.")
+        return seconds or None
+    try:
+        with wave.open(audio_path, "rb") as audio:
+            return max(600.0, 60.0 * audio.getnframes() / audio.getframerate())
+    except (OSError, EOFError, wave.Error, ZeroDivisionError):  # the engine will say what is wrong with it
+        return 600.0
 
 
 def run_isolated(cmd: List[str], timeout: Optional[float] = None, env: Optional[Dict[str, str]] = None, max_retries: int = 2) -> SubprocessResult:
@@ -83,13 +105,10 @@ def run_isolated(cmd: List[str], timeout: Optional[float] = None, env: Optional[
             )
         except subprocess.TimeoutExpired as e:
             duration = time.time() - start_time
-            logger.error(f"Process timed out after {duration:.2f}s")
-            if attempt < max_retries - 1:
-                continue
             return SubprocessResult(
                 returncode=-1,
-                stdout=e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or ""),
-                stderr=e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or ""),
+                stdout="",
+                stderr=f"The engine did not finish within {timeout:.0f} seconds and was ended. AMV_STT_TIMEOUT=<seconds> sets another limit.",
                 duration_sec=duration
             )
         except Exception as e:

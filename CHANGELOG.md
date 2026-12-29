@@ -19,6 +19,10 @@
 - Unusable or too large requests get an error answer.
 - `amv-stt app` shows its page. The page file was missing from the PyPI package, so the server answered 404.
 - The engines keep working after another package is installed. `amv-vision` (through python-onnxruntime) broke speaker diarization, and `amv-llamacpp` has other versions of the same libraries. The engines now have their libraries in `~/.local/share/amv-stt/lib`; run `amv-stt install` and `amv-stt install --engine diarization` once after the update. An engine that you built yourself is no longer replaced without `--force`.
+- `--device auto` uses the CPU on Mali GPUs (Exynos and most Tensor and Dimensity phones) and says so. On a Galaxy S21 the engine with GPU support ended with a memory fault there, so nothing was recognised; `--device vulkan` still selects the GPU.
+- An engine that hangs is ended after ten minutes, or sixty times the length of the audio if that is longer, with a message. `amv-stt` waited forever; `AMV_STT_TIMEOUT` sets another number of seconds, `0` none.
+- When speakers are told apart by the simple method because the speaker model cannot be used, a warning says so. A failing piece of sound gets an unknown speaker instead of values of the other method.
+- The sherpa engine can fall back to its command line program: the temporary audio file was removed too early for that.
 - The default number of threads follows the cores that Android gives to Termux (at most 4).
 - `tiny.en`, `small.en` and `zipformer-ko` can be installed: their checksums or addresses were wrong. The quantized models are checked too.
 - An engine ends together with `amv-stt`; after a termination it went on alone.

@@ -94,7 +94,7 @@ def test_load_audio_and_mic_fail_fast(tmp_path):
         # Request short stream
         for _ in mic.stream(duration=0.1, chunk_sec=0.1):
             pass
-    assert "Microphone capture failed" in str(excinfo.value)
+    assert any(text in str(excinfo.value) for text in ("Microphone capture failed", "No recording program"))
 
 
 def test_split_by_speech_ffmpeg_failure_raises_and_cleans_up(tmp_path):

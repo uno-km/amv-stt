@@ -97,7 +97,7 @@ class OnlineSpeakerDiarizer:
                 self._extractor = sherpa_onnx.SpeakerEmbeddingExtractor(config)
                 logger.info("OnlineSpeakerDiarizer: initialized native 3D-Speaker CAM++ extractor")
         except Exception as exc:
-            logger.debug("OnlineSpeakerDiarizer: native extractor unavailable (%s), using native acoustic signature fallback", exc)
+            logger.warning("The speaker model cannot be used (%s). Speakers are told apart by the sound spectrum, which is less accurate", exc)
             self._extractor = None
 
     def reset(self) -> None:
@@ -222,10 +222,12 @@ class OnlineSpeakerDiarizer:
                     embedding = self._extractor.compute(stream)
                     vec = list(embedding)
                     return self._l2_normalize(vec)
+                logger.debug("Too short for the speaker model: %d samples", count)
             except Exception as exc:
-                logger.debug("Sherpa extractor computation failed: %s, falling back to signature", exc)
+                logger.warning("The speaker model failed for this piece of sound (%s); its speaker is unknown", exc)
+            return None  # values of the two methods must not be compared with each other
 
-        # 2. Pure Python / standard library frequency-energy acoustic signature
+        # 2. Without the speaker model: pure Python / standard library frequency-energy acoustic signature
         # Generates a stable 64-dimensional spectral vector
         return self._compute_spectral_signature(pcm_bytes)
 

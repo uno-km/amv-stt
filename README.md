@@ -89,7 +89,7 @@ main();
 
 ## GPU
 
-`--device auto` uses the CPU when `amv-runtime` is not installed, and the GPU route when it is; that route needs a whisper-cli built with Vulkan. `--device cpu` always uses the CPU, `--device vulkan` stops with an error when the GPU cannot be used.
+`--device auto` uses the CPU when `amv-runtime` is not installed, and the GPU route when it is; that route needs a whisper-cli built with Vulkan. On Mali GPUs `auto` uses the CPU, because the engine is not reliable there. `--device cpu` always uses the CPU, `--device vulkan` stops with an error when the GPU cannot be used.
 
 ```bash
 pip install "amv-stt[gpu]"

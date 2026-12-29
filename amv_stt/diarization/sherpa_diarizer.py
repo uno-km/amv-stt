@@ -18,7 +18,7 @@ from amv_stt.audio.preprocessor import preprocess
 from amv_stt.export.result import DiarizedResult, Segment
 from amv_stt.models.hub import ModelHub
 from amv_stt.hardware import get_optimal_threads
-from amv_stt.platform.process_pool import run_isolated
+from amv_stt.platform.process_pool import run_isolated, time_limit
 
 logger = logging.getLogger(__name__)
 
@@ -265,7 +265,7 @@ class SherpaDiarizer:
             env["AMEVA_STT_BACKEND"] = "vulkan"
 
         logger.info("Executing sherpa speaker diarization subprocess: %s", " ".join(cmd))
-        result = run_isolated(cmd, env=env)
+        result = run_isolated(cmd, timeout=time_limit(wav_path), env=env)
         if result.returncode != 0:
             raise RuntimeError(
                 f"sherpa-onnx-offline-speaker-diarization failed with exit code {result.returncode}: "
