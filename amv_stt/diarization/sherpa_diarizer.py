@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from amv_stt.audio.preprocessor import preprocess
 from amv_stt.export.result import DiarizedResult, Segment
 from amv_stt.models.hub import ModelHub
+from amv_stt.hardware import get_optimal_threads
 from amv_stt.platform.process_pool import run_isolated
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ class SherpaDiarizer:
         self.embedding_model_name = embedding_model
         self.num_speakers = num_speakers
         self.threshold = threshold
-        self.threads = threads or min(os.cpu_count() or 4, 4)
+        self.threads = threads or get_optimal_threads()
         self.device = str(device or "auto").strip().lower()
         self.provider = provider
 
@@ -186,7 +187,7 @@ class SherpaDiarizer:
         """Tier 1: High-performance Python C-Extension In-Process Fastpath."""
         import sherpa_onnx
 
-        num_threads = self.threads or min(os.cpu_count() or 4, 4)
+        num_threads = self.threads or get_optimal_threads()
         provider = self._determine_provider()
 
         logger.debug(
@@ -231,7 +232,7 @@ class SherpaDiarizer:
     ) -> List[Tuple[float, float, int]]:
         """Tier 2: Subprocess Fallback via isolated C++ NDK binary."""
         binary = self._find_binary()
-        num_threads = self.threads or min(os.cpu_count() or 4, 4)
+        num_threads = self.threads or get_optimal_threads()
         provider = self._determine_provider()
 
         cmd = [

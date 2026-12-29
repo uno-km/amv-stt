@@ -77,11 +77,8 @@ class WhisperEngine(Engine):
                 ) from exc
 
         # Lazy-import to avoid circular deps at module load time
-        try:
-            from amv_stt.hardware import get_optimal_threads
-            self.threads = config.threads or get_optimal_threads()
-        except Exception:
-            self.threads = config.threads or 4
+        from amv_stt.hardware import get_optimal_threads
+        self.threads = config.threads or get_optimal_threads()
 
     # ------------------------------------------------------------------
     # Binary location

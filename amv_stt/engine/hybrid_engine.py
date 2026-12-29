@@ -20,6 +20,7 @@ import logging
 import os
 from typing import Any, Dict, Iterator, Optional
 
+from amv_stt.hardware import get_optimal_threads
 from amv_stt.engine.base import Engine, EngineConfig
 from amv_stt.export.result import DiarizedResult, Segment, TranscriptResult
 
@@ -211,7 +212,7 @@ class HybridEngine(Engine):
         effective_num_speakers = num_speakers if num_speakers is not None else self.config.num_speakers
         diarizer = OnlineSpeakerDiarizer(
             num_speakers=effective_num_speakers,
-            threads=self.config.threads or 4,
+            threads=self.config.threads or get_optimal_threads(),
             device=self.config.device or "cpu",
         )
 

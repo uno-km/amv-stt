@@ -14,6 +14,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from amv_stt.platform import engine_libs
+
 logger = logging.getLogger(__name__)
 
 PREFIX = os.environ.get("PREFIX", "/data/data/com.termux/files/usr")
@@ -129,6 +131,31 @@ class EngineInstaller:
         print("============================================================================" + "\n")
 
     @classmethod
+    def _deploy(cls, programs: Dict[Path, Path], staging_dir: Path, force: bool) -> None:
+        """Put the programs of an unpacked release into place, and their libraries into the own folder.
+
+        A program that is there but is not the one of the release, for example a build of the user, stays
+        unless force is set. $PREFIX/lib gets only what is missing: its files can belong to other packages.
+        """
+        libraries = [p for p in staging_dir.rglob("*.so*") if p.is_file()]
+        installed = []
+        for target, source in programs.items():
+            if target.exists() and not force and cls.is_valid_elf(target) and target.read_bytes() != source.read_bytes():
+                print(f"[!] {target} is another build and stays as it is ('amv-stt install --force' replaces it).")
+                continue
+            part = target.with_name(f".{target.name}.part")
+            shutil.copy2(source, part)
+            part.chmod(0o755)
+            os.replace(part, target)
+            installed.append(target)
+        engine_libs.store(libraries, installed)
+        for library in libraries:
+            target = PREFIX_LIB / library.name
+            if not cls.is_valid_elf(target):
+                shutil.copy2(library, target)
+                target.chmod(0o755)
+
+    @classmethod
     def is_valid_elf(cls, path: Path) -> bool:
         """Verifies that the target path is a valid ELF executable/library via magic bytes."""
         try:
@@ -180,21 +207,7 @@ class EngineInstaller:
                             break
 
                     if found_bin:
-                        shutil.copy2(found_bin, target_path)
-                        target_path.chmod(0o755)
-                        shutil.copy2(target_path, PREFIX_BIN / "whisper-cpp")
-                        (PREFIX_BIN / "whisper-cpp").chmod(0o755)
-
-                    for so_file in staging_dir.rglob("*.so*"):
-                        if so_file.is_file():
-                            target_so = PREFIX_LIB / so_file.name
-                            if not force and target_so.is_file() and cls.is_valid_elf(target_so):
-                                continue
-                            shutil.copy2(so_file, target_so)
-                            try:
-                                target_so.chmod(0o755)
-                            except OSError:
-                                pass
+                        cls._deploy({target_path: found_bin, PREFIX_BIN / "whisper-cpp": found_bin}, staging_dir, force)
 
                     shutil.rmtree(staging_dir, ignore_errors=True)
                 else:
@@ -226,15 +239,15 @@ class EngineInstaller:
         PREFIX_LIB.mkdir(parents=True, exist_ok=True)
 
         whisper_bin = PREFIX_BIN / "whisper-cli"
-        if dedicate and whisper_bin.is_symlink():
+        if (dedicate or not force) and whisper_bin.is_symlink():
             if ".local/share/ameva" in str(whisper_bin.resolve()):
-                print(f"[+] [DEDICATE] AMEVA Runtime managed whisper engine detected. Preserving co-existence (<0.002s).")
+                print(f"[+] whisper-cli belongs to amv-runtime and stays as it is.")
                 return True
 
         # Check existing binary (Skip if healthy)
         if not force:
             for candidate in [whisper_bin, PREFIX_BIN / "whisper-cpp"]:
-                if candidate.exists() and cls.is_valid_elf(candidate):
+                if cls.is_valid_elf(candidate) and engine_libs.is_stored(candidate):
                     print(f"[+] whisper.cpp binary is already present and verified at {candidate}.")
                     return True
 
@@ -277,27 +290,8 @@ class EngineInstaller:
                     with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as tar:
                         tar.extractall(path=staging_dir)
 
-                    # Deploy binaries to PREFIX_BIN
-                    for p in staging_dir.rglob("sherpa-onnx*"):
-                        if p.is_file():
-                            target = PREFIX_BIN / p.name
-                            shutil.copy2(p, target)
-                            try:
-                                target.chmod(0o755)
-                            except OSError:
-                                pass
-
-                    # Deploy shared libraries (onnxruntime, sherpa-c-api) to PREFIX_LIB
-                    for so_file in staging_dir.rglob("*.so*"):
-                        if so_file.is_file():
-                            target_so = PREFIX_LIB / so_file.name
-                            if not force and target_so.is_file() and cls.is_valid_elf(target_so):
-                                continue
-                            shutil.copy2(so_file, target_so)
-                            try:
-                                target_so.chmod(0o755)
-                            except OSError:
-                                pass
+                    programs = {PREFIX_BIN / p.name: p for p in staging_dir.rglob("sherpa-onnx*") if p.is_file()}
+                    cls._deploy(programs, staging_dir, force)
 
                     shutil.rmtree(staging_dir, ignore_errors=True)
 
@@ -317,12 +311,12 @@ class EngineInstaller:
         """Install prebuilt sherpa-onnx binaries and initialize cache directories."""
         sherpa_bin = PREFIX_BIN / "sherpa-onnx-offline"
 
-        if dedicate and sherpa_bin.is_symlink():
+        if (dedicate or not force) and sherpa_bin.is_symlink():
             if ".local/share/ameva" in str(sherpa_bin.resolve()):
-                print("[+] [DEDICATE] AMEVA Runtime managed sherpa engine detected. Preserving co-existence (<0.002s).")
+                print("[+] sherpa-onnx belongs to amv-runtime and stays as it is.")
                 return True
 
-        if not force and (shutil.which("sherpa-onnx-offline") or (sherpa_bin.exists() and cls.is_valid_elf(sherpa_bin))):
+        if not force and cls.is_valid_elf(sherpa_bin) and engine_libs.is_stored(sherpa_bin):
             print("[+] sherpa-onnx binary is already present and verified.")
             return True
 

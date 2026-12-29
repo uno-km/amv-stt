@@ -11,6 +11,8 @@
 - `amv-stt app` transcribes without numpy (speakers are then not told apart), refuses to record when the engine is missing, and shows errors on the page. Before, the recording stayed on and no text ever came.
 - Unusable or too large requests get an error answer.
 - `amv-stt app` shows its page. The page file was missing from the PyPI package, so the server answered 404.
+- The engines keep working after another package is installed. `amv-vision` (through python-onnxruntime) broke speaker diarization, and `amv-llamacpp` has other versions of the same libraries. The engines now have their libraries in `~/.local/share/amv-stt/lib`; run `amv-stt install` and `amv-stt install --engine diarization` once after the update. An engine that you built yourself is no longer replaced without `--force`.
+- The default number of threads follows the cores that Android gives to Termux. With Termux in the background these are often 3, and 4 threads made the recognition several times slower.
 - `create_engine("hybrid")` works without numpy, and `amv-stt --version` exists.
 - Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
 - The Node.js hint no longer names `@unokm/ameva-runtime`, a package that was never published.

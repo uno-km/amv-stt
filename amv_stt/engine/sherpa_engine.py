@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
+from amv_stt.hardware import get_optimal_threads
 from amv_stt.engine.base import Engine, EngineConfig
 from amv_stt.export.result import DiarizedResult, Segment, TranscriptResult
 
@@ -51,7 +52,7 @@ class SherpaEngine(Engine):
             sensevoice_model = next((p for p in sensevoice_candidates if os.path.exists(p)), None)
             tokens_path = os.path.join(model_dir, "tokens.txt")
             if sensevoice_model and os.path.exists(tokens_path):
-                threads = self.config.threads or 4
+                threads = self.config.threads or get_optimal_threads()
                 self._recognizer = sherpa_onnx.OfflineRecognizer.from_sense_voice(
                     model=sensevoice_model,
                     tokens=tokens_path,
@@ -92,8 +93,8 @@ class SherpaEngine(Engine):
                 ratio = float(self.config.extra["window_shift_ratio"])
 
             pyannote_cfg = sherpa_onnx.OfflineSpeakerSegmentationPyannoteModelConfig(model=seg_model, window_shift_ratio=ratio)
-            seg_cfg = sherpa_onnx.OfflineSpeakerSegmentationModelConfig(pyannote=pyannote_cfg, num_threads=self.config.threads or 4)
-            emb_cfg = sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=emb_path, num_threads=self.config.threads or 4)
+            seg_cfg = sherpa_onnx.OfflineSpeakerSegmentationModelConfig(pyannote=pyannote_cfg, num_threads=self.config.threads or get_optimal_threads())
+            emb_cfg = sherpa_onnx.SpeakerEmbeddingExtractorConfig(model=emb_path, num_threads=self.config.threads or get_optimal_threads())
             cluster_cfg = sherpa_onnx.FastClusteringConfig(num_clusters=num_speakers if num_speakers > 0 else -1, threshold=0.5)
             diar_cfg = sherpa_onnx.OfflineSpeakerDiarizationConfig(
                 segmentation=seg_cfg, embedding=emb_cfg, clustering=cluster_cfg
@@ -151,7 +152,7 @@ class SherpaEngine(Engine):
         tokens_path = os.path.join(model_dir, "tokens.txt")
 
         if sensevoice_model and os.path.exists(tokens_path):
-            threads = self.config.threads or 4
+            threads = self.config.threads or get_optimal_threads()
             cmd.extend([
                 f"--num-threads={threads}",
                 f"--sense-voice-model={sensevoice_model}",
@@ -672,7 +673,7 @@ class SherpaEngine(Engine):
         effective_num_speakers = num_speakers if num_speakers is not None else self.config.num_speakers
         diarizer = OnlineSpeakerDiarizer(
             num_speakers=effective_num_speakers,
-            threads=self.config.threads or 4,
+            threads=self.config.threads or get_optimal_threads(),
             device=self.config.device or "cpu",
         )
 

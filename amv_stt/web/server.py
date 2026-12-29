@@ -19,6 +19,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from amv_stt.exceptions import RuntimeRequiredError
 
+from amv_stt.hardware import get_optimal_threads
+
 logger = logging.getLogger(__name__)
 
 MAX_BODY = 1024 * 1024  # one request: 30 seconds of audio
@@ -38,7 +40,7 @@ class STTSession:
 
     def __init__(self, engine_name: str = "hybrid", model: Optional[str] = None, lang: str = "ko", num_speakers: int = 2,
                  threads: Optional[int] = None, device: str = "auto") -> None:
-        self.threads = threads or 4
+        self.threads = threads or get_optimal_threads()
         self.device = device
         self.engine_name = engine_name
         self.model = model

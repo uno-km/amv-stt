@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass
 from typing import Dict, List, Optional
 
+from amv_stt.platform import engine_libs
+
 logger = logging.getLogger(__name__)
 
 @dataclass
@@ -16,7 +18,10 @@ class SubprocessResult:
     duration_sec: float
 
 def run_isolated(cmd: List[str], timeout: Optional[float] = None, env: Optional[Dict[str, str]] = None, max_retries: int = 2) -> SubprocessResult:
-    """Run a subprocess in isolation, handling crashes and retries."""
+    """Run an engine in isolation, handling crashes and retries."""
+    if not cmd or not cmd[0]:
+        return SubprocessResult(-1, "", "The program was not found.", 0.0)
+    env = engine_libs.environment(cmd[0], env)
     for attempt in range(max_retries):
         start_time = time.time()
         try:

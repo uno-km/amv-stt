@@ -130,8 +130,16 @@ def check_fp16_support() -> bool:
 
 
 def get_optimal_threads() -> int:
-    cores = multiprocessing.cpu_count()
-    return max(1, cores // 2) if cores > 2 else cores
+    """Threads for an engine: at most 4, and never more than the cores that this process may use.
+
+    Android gives an app in the background only a few small cores. With more threads than cores
+    whisper.cpp becomes several times slower, because its threads wait for each other.
+    """
+    try:
+        cores = len(os.sched_getaffinity(0))
+    except AttributeError:  # not Linux or Android
+        cores = os.cpu_count() or 4
+    return max(1, min(cores, 4))
 
 
 def detect_hardware() -> HardwareProfile:
