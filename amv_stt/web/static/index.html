@@ -315,7 +315,7 @@
           document.getElementById('emptyState').classList.add('hidden');
           data.history.forEach(appendSegment);
         }
-        if (data.is_recording) setRecordingUI(true);
+        setRecordingUI(data.is_recording, data.state);
       });
 
       eventSource.addEventListener('segment', (e) => {
@@ -332,8 +332,8 @@
       });
 
       eventSource.addEventListener('session_state', (e) => {
-        const { is_recording } = JSON.parse(e.data);
-        setRecordingUI(is_recording);
+        const { is_recording, state } = JSON.parse(e.data);
+        setRecordingUI(is_recording, state);
       });
 
       eventSource.addEventListener('failure', (e) => {
@@ -418,7 +418,7 @@
       }
     }
 
-    function setRecordingUI(active) {
+    function setRecordingUI(active, state) {
       isRecording = active;
       const btn = document.getElementById('btnToggleRec');
       const text = document.getElementById('btnRecText');
@@ -435,7 +435,9 @@
         btn.className = 'flex items-center space-x-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm transition-all shadow-md active:scale-95';
         text.innerText = '녹음 시작';
         badge.className = 'flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span><span>대기 중</span>';
+        badge.innerHTML = state === 'finishing'
+          ? '<span class="w-2 h-2 rounded-full bg-slate-500 rec-pulse"></span><span>남은 음성 처리 중</span>'
+          : '<span class="w-2 h-2 rounded-full bg-slate-500"></span><span>대기 중</span>';
         stopTimer();
       }
     }

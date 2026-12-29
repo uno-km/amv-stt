@@ -7,6 +7,7 @@ import json
 import logging
 import os
 import queue
+import select
 import socket
 import sys
 import threading
@@ -15,6 +16,8 @@ import urllib.parse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, Sequence
+
+from amv_stt.exceptions import RuntimeRequiredError
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +36,10 @@ __all__ = ["STTWebAppServer", "run_web_app"]
 class STTSession:
     """Manages active live recording session and connected browser event clients."""
 
-    def __init__(self, engine_name: str = "hybrid", model: Optional[str] = None, lang: str = "ko", num_speakers: int = 2) -> None:
+    def __init__(self, engine_name: str = "hybrid", model: Optional[str] = None, lang: str = "ko", num_speakers: int = 2,
+                 threads: Optional[int] = None, device: str = "auto") -> None:
+        self.threads = threads or 4
+        self.device = device
         self.engine_name = engine_name
         self.model = model
         self.lang = lang
@@ -47,9 +53,12 @@ class STTSession:
         self.active_speakers: set = set()
 
         self.clients: List[queue.Queue] = []
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()  # state changes are announced while it is held, so in their order
         self._worker_thread: Optional[threading.Thread] = None
+        # Of the current recording: no more audio is taken, and: what was taken is thrown away
         self._stop_event = threading.Event()
+        self._discard_event = threading.Event()
+        self.is_finishing = False  # stopped, and the queued audio is still being transcribed
 
         # Audio ingestion queue for browser streaming
         self.audio_buffer = queue.Queue()
@@ -71,16 +80,19 @@ class STTSession:
                 num_speakers=self.num_speakers,
                 sample_rate=16000,
                 threshold=0.60,
-                threads=4,
+                threads=self.threads,
             )
             self._engine = create_engine(
                 engine=self.engine_name,
                 model=self.model or "tiny",
                 lang=self.lang,
-                threads=4,
+                threads=self.threads,
+                device=self.device,
                 num_speakers=self.num_speakers,
             )
             logger.info("STTSession: Engine & Diarizer initialized successfully")
+        except RuntimeRequiredError:
+            raise  # a GPU was asked for: the CLI explains it and exits, like the other commands
         except Exception as exc:
             self.engine_error = f"{type(exc).__name__}: {exc}"
             logger.error("STTSession: Failed to initialize STT engine: %s", self.engine_error)
@@ -125,40 +137,69 @@ class STTSession:
         with self._lock:
             if self.is_recording:
                 return
+            self._discard_event.set()  # an earlier recording must not write into this one
             self.is_recording = True
+            self.is_finishing = False
             self.audio_source = source
             self.start_time = time.time()
-            self._stop_event = threading.Event()  # an earlier worker keeps its own, already set event
+            self._stop_event = threading.Event()  # an earlier worker keeps its own events
+            self._discard_event = threading.Event()
             self.audio_buffer = queue.Queue()
             self._buffered_bytes = 0
             loop = self._device_record_loop if source == "device" else self._browser_audio_loop
-            self._worker_thread = threading.Thread(target=self._run_worker, args=(loop, self._stop_event), daemon=True)
+            self._worker_thread = threading.Thread(
+                target=self._run_worker, args=(loop, self._stop_event, self._discard_event), daemon=True)
             self._worker_thread.start()
-        self.broadcast("session_state", {"is_recording": True, "source": source})
+            self._announce_state()
 
-    def _run_worker(self, loop, stop_event: threading.Event) -> None:
+    @property
+    def state(self) -> str:
+        if self.is_recording:
+            return "recording"
+        return "finishing" if self.is_finishing else "idle"
+
+    def _announce_state(self) -> None:
+        self.broadcast("session_state", {"is_recording": self.is_recording, "state": self.state, "source": self.audio_source})
+
+    def _run_worker(self, loop, stop_event: threading.Event, discard_event: threading.Event) -> None:
         """Run a recording loop; when it ends by itself, the recording has ended for everyone."""
-        reason = "The microphone gave no more audio."
+        reason, failed = "The microphone gave no more audio.", False
         try:
-            loop(stop_event)
+            loop(stop_event, discard_event)
         except Exception as exc:
             logger.exception("Recording stopped by an error")
-            reason = f"{type(exc).__name__}: {exc}"
-        if not stop_event.is_set():
-            self.report_failure(f"Recording stopped. {reason}")
-            self.stop_recording()
+            reason, failed = f"{type(exc).__name__}: {exc}", True
+        with self._lock:
+            if discard_event.is_set():
+                return
+            if not stop_event.is_set():
+                self.report_failure(f"Recording stopped. {reason}")
+                self.stop_recording()
+            elif failed:
+                self.report_failure(f"The end of the recording was not transcribed. {reason}")
+            self.is_finishing = False
+            self._announce_state()
 
     def report_failure(self, message: str) -> None:
         self.last_error = message
         self.broadcast("failure", {"message": message})
 
     def stop_recording(self) -> None:
+        """Take no more audio. What is queued is still transcribed."""
         with self._lock:
             if not self.is_recording:
                 return
             self.is_recording = False
+            self.is_finishing = True
             self._stop_event.set()
-        self.broadcast("session_state", {"is_recording": False})
+            self._announce_state()
+
+    def shutdown(self) -> None:
+        """Stop and throw away what is queued."""
+        with self._lock:
+            self.stop_recording()
+            self._discard_event.set()
+            self.is_finishing = False
 
     def ingest_browser_audio(self, pcm_bytes: bytes) -> bool:
         """Queue audio of the browser. False when the engine is too far behind."""
@@ -171,8 +212,10 @@ class STTSession:
             self.audio_buffer.put(pcm_bytes)
             return True
 
-    def _process_audio_chunk(self, pcm_bytes: bytes, start_sec: float, end_sec: float) -> None:
-        if not self._diarizer or not self._engine:
+    def _process_audio_chunk(self, pcm_bytes: bytes, start_sec: float, end_sec: float,
+                             discard_event: Optional[threading.Event] = None) -> None:
+        discard_event = discard_event or threading.Event()
+        if not self._diarizer or not self._engine or discard_event.is_set():
             return
 
         # 1. Online Diarization
@@ -202,7 +245,8 @@ class STTSession:
             text = res.text.strip()
         except Exception as exc:
             logger.warning("Transcribe chunk error: %s", exc)
-            self.report_failure(f"A part of the audio could not be transcribed. {type(exc).__name__}: {exc}")
+            if not discard_event.is_set():
+                self.report_failure(f"A part of the audio could not be transcribed. {type(exc).__name__}: {exc}")
         finally:
             if os.path.exists(tmp_path):
                 try:
@@ -222,10 +266,12 @@ class STTSession:
                 "timestamp": time.strftime("%H:%M:%S"),
             }
             with self._lock:
+                if discard_event.is_set():  # a new recording began while the engine was busy
+                    return
                 self.history.append(record)
-            self.broadcast("segment", record)
+                self.broadcast("segment", record)
 
-    def _device_record_loop(self, stop_event: threading.Event) -> None:
+    def _device_record_loop(self, stop_event: threading.Event, discard_event: threading.Event) -> None:
         from amv_stt.audio.mic import MicCapture
         mic = MicCapture()
         chunk_sec = 2.0
@@ -238,32 +284,43 @@ class STTSession:
         )
 
         for chunk_bytes in stream_iter:
-            if stop_event.is_set():
+            if discard_event.is_set():
                 break
             dur = len(chunk_bytes) / (16000 * 2)
-            self._process_audio_chunk(chunk_bytes, time_offset, time_offset + dur)
+            # The chunk in which "stop" was pressed is still part of the recording
+            self._process_audio_chunk(chunk_bytes, time_offset, time_offset + dur, discard_event)
             time_offset += dur
+            if stop_event.is_set():
+                break
 
-    def _browser_audio_loop(self, stop_event: threading.Event) -> None:
+    def _browser_audio_loop(self, stop_event: threading.Event, discard_event: threading.Event) -> None:
         chunk_sec = 2.0
         bytes_needed = int(16000 * 2 * chunk_sec)
         accumulator = bytearray()
         time_offset = 0.0
 
         audio = self.audio_buffer
-        while not stop_event.is_set():
+        while not discard_event.is_set():
             try:
-                data = audio.get(timeout=0.5)
-                with self._lock:
-                    self._buffered_bytes -= len(data)
-                accumulator.extend(data)
-                while len(accumulator) >= bytes_needed:
-                    chunk = bytes(accumulator[:bytes_needed])
-                    del accumulator[:bytes_needed]
-                    self._process_audio_chunk(chunk, time_offset, time_offset + chunk_sec)
-                    time_offset += chunk_sec
+                stopped = stop_event.is_set()  # read first: after "stop" nothing is added to the queue
+                data = audio.get_nowait() if stopped else audio.get(timeout=0.5)
             except queue.Empty:
+                if stopped:
+                    break
                 continue
+            with self._lock:
+                if audio is self.audio_buffer:
+                    self._buffered_bytes -= len(data)
+            accumulator.extend(data)
+            while len(accumulator) >= bytes_needed and not discard_event.is_set():
+                chunk = bytes(accumulator[:bytes_needed])
+                del accumulator[:bytes_needed]
+                self._process_audio_chunk(chunk, time_offset, time_offset + chunk_sec, discard_event)
+                time_offset += chunk_sec
+
+        rest = bytes(accumulator[:len(accumulator) // 2 * 2])
+        if rest:
+            self._process_audio_chunk(rest, time_offset, time_offset + len(rest) / (16000 * 2), discard_event)
 
     def export_text(self, fmt: str = "txt") -> str:
         with self._lock:
@@ -310,14 +367,21 @@ class WebAppHandler(BaseHTTPRequestHandler):
         There is no login, so the browser of a user must not be a way in for a page from elsewhere:
         neither by a request with a foreign Origin nor by a foreign name that points to this address.
         """
-        host = urllib.parse.urlsplit("//" + self.headers.get("Host", "")).hostname or ""
         origin = self.headers.get("Origin")
         reason = ""
+        try:
+            host = urllib.parse.urlsplit("//" + self.headers.get("Host", "")).hostname or ""
+            target = urllib.parse.urlsplit(self.path).path
+            origin_host = None if origin is None else urllib.parse.urlsplit(origin).netloc.lower()
+        except ValueError:  # "http://[" and the like
+            self.close_connection = True
+            self._json_response({"ok": False, "error": "The address of the request cannot be read."}, HTTPStatus.BAD_REQUEST)
+            return True
         if not self._is_own_host(host):
             reason = f"Unknown host name '{host[:100]}'. Open the page by its address, or start with --allow-host NAME."
-        elif origin is not None and urllib.parse.urlsplit(origin).netloc.lower() != self.headers.get("Host", "").lower():
+        elif origin is not None and origin_host != self.headers.get("Host", "").lower():
             reason = "Requests of other web sites are refused."
-        elif self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site") and urllib.parse.urlsplit(self.path).path != "/":
+        elif self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site") and target != "/":
             reason = "Requests of other web sites are refused."
         if reason:
             self.close_connection = True
@@ -382,6 +446,7 @@ class WebAppHandler(BaseHTTPRequestHandler):
         elif path == "/api/status":
             self._json_response({
                 "is_recording": self.session.is_recording,
+                "state": self.session.state,
                 "audio_source": self.session.audio_source,
                 "duration": round(time.time() - self.session.start_time, 1) if self.session.start_time else 0,
                 "history_count": len(self.session.history),
@@ -501,6 +566,14 @@ class WebAppHandler(BaseHTTPRequestHandler):
         }
         self._json_response(manifest)
 
+    def _client_gone(self) -> bool:
+        """The browser closed its side: the socket is readable and has nothing to read."""
+        try:
+            readable = select.select([self.connection], [], [], 0)[0]
+            return bool(readable) and not self.connection.recv(1, socket.MSG_PEEK)
+        except OSError:
+            return True
+
     def _serve_sse(self) -> None:
         q = self.session.add_client()
         if q is None:
@@ -517,21 +590,26 @@ class WebAppHandler(BaseHTTPRequestHandler):
             with self.session._lock:
                 init_data = json.dumps({
                     "is_recording": self.session.is_recording,
+                    "state": self.session.state,
                     "history": self.session.history,
                     "speaker_names": self.session.speaker_names,
                 }, ensure_ascii=False)
             self.wfile.write(f"event: init\ndata: {init_data}\n\n".encode("utf-8", "replace"))
             self.wfile.flush()
 
+            last_write = time.monotonic()
             while True:
                 try:
-                    msg = q.get(timeout=15.0)
-                    self.wfile.write(msg.encode("utf-8", "replace"))
-                    self.wfile.flush()
+                    msg = q.get(timeout=0.5)
                 except queue.Empty:
-                    # Keep-alive heartbeat
-                    self.wfile.write(b": heartbeat\n\n")
-                    self.wfile.flush()
+                    msg = None
+                if self._client_gone():  # a reloaded page gives its place back at once
+                    break
+                if msg is None and time.monotonic() - last_write < 15.0:
+                    continue
+                self.wfile.write(b": heartbeat\n\n" if msg is None else msg.encode("utf-8", "replace"))
+                self.wfile.flush()
+                last_write = time.monotonic()
         except (ConnectionError, TimeoutError):
             pass
         finally:
@@ -558,6 +636,10 @@ class _Server(ThreadingHTTPServer):
             logger.error("Request of %s failed", client_address, exc_info=exc)
 
 
+class _ServerV6(_Server):
+    address_family = socket.AF_INET6
+
+
 class STTWebAppServer:
     """Manages the lifecycle of the Termux STT Web App server."""
 
@@ -570,6 +652,8 @@ class STTWebAppServer:
         lang: str = "ko",
         num_speakers: int = 2,
         allowed_hosts: Sequence[str] = (),
+        threads: Optional[int] = None,
+        device: str = "auto",
     ) -> None:
         self.host = host
         self.port = port
@@ -581,19 +665,23 @@ class STTWebAppServer:
         handler = type("WebAppHandler", (WebAppHandler,), {})  # own session for every server object
         handler.static_dir = self.static_dir
         handler.allowed_hosts = frozenset(name.lower() for name in allowed_hosts)
-        self.httpd = _Server((self.host, self.port), handler)  # first: a port in use should not cost a model load
+        server_class = _ServerV6 if ":" in self.host else _Server
+        self.httpd = server_class((self.host, self.port), handler)  # first: a port in use should not cost a model load
         self.port = self.httpd.server_address[1]
-        self.session = handler.session = STTSession(engine_name=engine, model=model, lang=lang, num_speakers=num_speakers)
+        self.session = handler.session = STTSession(
+            engine_name=engine, model=model, lang=lang, num_speakers=num_speakers, threads=threads, device=device)
 
     def start(self) -> None:
         print("=" * 65)
         print(" [AMV-STT Live Web/PWA App] Server Running")
         print("=" * 65)
-        print(f" • Local Access:    http://localhost:{self.port}")
+        local = "[::1]" if self.host == "::1" else "localhost"
+        print(f" • Local Access:    http://{local}:{self.port}")
         if self.host in LOOPBACK:
             print(" • Network Access:  off (this device only; --host 0.0.0.0 opens it)")
         else:
-            print(f" • Network Access:  http://{self._get_lan_ip()}:{self.port}")
+            address = f"[{self.host}]" if ":" in self.host and self.host != "::" else self._get_lan_ip()
+            print(f" • Network Access:  http://{address}:{self.port}")
             print("   There is no login: everyone on this network can record with this device and read the transcript.")
         if self.session.engine_error:
             print(f" • Engine:          NOT AVAILABLE - {self.session.engine_error}")
@@ -607,7 +695,7 @@ class STTWebAppServer:
         except KeyboardInterrupt:
             print("\nShutting down AMV-STT Web App...")
         finally:
-            self.session.stop_recording()
+            self.session.shutdown()
             self.httpd.server_close()
 
     def _get_lan_ip(self) -> str:
@@ -630,5 +718,7 @@ def run_web_app(args: Any) -> None:
         lang=getattr(args, "lang", "ko"),
         num_speakers=getattr(args, "speakers", 2),
         allowed_hosts=getattr(args, "allow_host", None) or (),
+        threads=getattr(args, "threads", None),
+        device=getattr(args, "device", "auto"),
     )
     server.start()
