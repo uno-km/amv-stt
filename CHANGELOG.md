@@ -12,7 +12,7 @@
 - Unusable or too large requests get an error answer.
 - `amv-stt app` shows its page. The page file was missing from the PyPI package, so the server answered 404.
 - The engines keep working after another package is installed. `amv-vision` (through python-onnxruntime) broke speaker diarization, and `amv-llamacpp` has other versions of the same libraries. The engines now have their libraries in `~/.local/share/amv-stt/lib`; run `amv-stt install` and `amv-stt install --engine diarization` once after the update. An engine that you built yourself is no longer replaced without `--force`.
-- The default number of threads follows the cores that Android gives to Termux. With Termux in the background these are often 3, and 4 threads made the recognition several times slower.
+- The default number of threads follows the cores that Android gives to Termux (at most 4).
 - `tiny.en`, `small.en` and `zipformer-ko` can be installed: their checksums or addresses were wrong. The quantized models are checked too.
 - An engine ends together with `amv-stt`; after a termination it went on alone.
 - An `--output` that cannot be written is reported before the recognition starts.

@@ -132,8 +132,7 @@ def check_fp16_support() -> bool:
 def get_optimal_threads() -> int:
     """Threads for an engine: at most 4, and never more than the cores that this process may use.
 
-    Android gives an app in the background only a few small cores. With more threads than cores
-    whisper.cpp becomes several times slower, because its threads wait for each other.
+    Android gives an app in the background only a few small cores; more threads than that gain nothing.
     """
     try:
         cores = len(os.sched_getaffinity(0))
