@@ -4,37 +4,95 @@
 [![Python](https://img.shields.io/pypi/pyversions/amv-stt.svg?style=flat-square)](https://pypi.org/project/amv-stt/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-004499.svg?style=flat-square)](https://github.com/uno-km/amv-stt)
 
-> Unified On-Device Speech-to-Text & Neural Multi-Speaker Diarization (PyAnnote 3.0 + CAM++ 192d + TS-VAD Overlap Resolver)
+> 온디바이스 음성인식(whisper.cpp, sherpa-onnx)과 화자 분리(PyAnnote 3.0 + CAM++)  
+> *On-device speech-to-text (whisper.cpp, sherpa-onnx) and speaker diarization (PyAnnote 3.0 + CAM++). Audio is processed on the device; the engines and models are downloaded on first setup.*
 
-## Installation
+## Installation and quick start
 
 ```bash
+pkg install python ffmpeg
 pip install amv-stt
+amv-stt install                      # whisper.cpp binary (Android ARM64) and the tiny model
+amv-stt demo --model tiny            # downloads a 1-minute English sample and transcribes it
 ```
 
-## Quickstart
+Your own file:
+
+```bash
+amv-stt transcribe meeting.wav --model tiny --lang en
+amv-stt transcribe meeting.wav --model tiny --lang ko --format srt --output meeting.srt
+```
+
+`transcribe` prints the recognised text (or SRT, VTT, JSON). The default language is `ko` and the default model is `small` (466 MB); `tiny` (75 MB) is the smallest. A missing model is downloaded, after a question when run in a terminal. `amv-stt models list` shows the models.
+
+Speaker diarization needs two more models and the sherpa-onnx binary:
+
+```bash
+amv-stt install --engine diarization
+amv-stt diarize meeting.wav --speakers 2 --model tiny --lang en
+```
+
+It prints one line per segment: `[speaker] [start -> end] text`.
+
+## Python
 
 ```python
 from amv_stt import create_engine
 
-# 1. Initialize Whisper Engine with Vulkan GPU / CPU Hybrid Acceleration
-engine = create_engine("whisper", model="small", lang="ko", threads=4, split_mode=True)
+engine = create_engine("whisper", model="tiny", lang="en")
+result = engine.transcribe("meeting.wav")
+print(result.text)
+print(result.to_srt())
 
-# 2. Transcribe Audio directly into Subtitles
-result = engine.transcribe("samples/jfk_1min.wav")
-print("Transcript:\n", result.text)
-print("SRT Subtitles:\n", result.to_srt())
-
-# 3. Multi-Speaker Neural Diarization (PyAnnote 3.0 + CAM++ 192d + TS-VAD)
-hybrid = create_engine("hybrid", lang="ko", num_speakers=2)
-diar_result = hybrid.diarize("samples/kor_diarization.wav")
-for seg in diar_result.segments:
-    print(f"[{seg.speaker}] ({seg.start:.1f}s -> {seg.end:.1f}s): {seg.text}")
-
+# Speaker diarization (after `amv-stt install --engine diarization`)
+hybrid = create_engine("hybrid", model="tiny", lang="en", num_speakers=2)
+for seg in hybrid.diarize("meeting.wav").segments:
+    print(f"[{seg.speaker}] {seg.start:.1f}-{seg.end:.1f}s {seg.text}")
 ```
 
-## Description
-Integrates Whisper.cpp (Native Vulkan GPU / NEON CPU) and Sherpa-ONNX with PyAnnote 3.0 neural segmentation, 3D-Speaker CAM++ 192-dim embeddings, and TS-VAD overlapped speech resolution with zero cloud egress.
+`transcribe()` returns a `TranscriptResult` (`text`, `segments`, `language`, `duration`; `to_json()`, `to_srt()`, `to_vtt()`, `to_rttm()`); `diarize()` returns a `DiarizedResult`, which adds `speakers`.
+
+## GPU
+
+`--device auto` uses the CPU when `amv-runtime` is not installed, and the GPU route when it is; that route needs a whisper-cli built with Vulkan. `--device cpu` always uses the CPU, `--device vulkan` stops with an error when the GPU cannot be used.
+
+```bash
+pip install "amv-stt[gpu]"
+ameva install --modality stt
+amv-stt transcribe meeting.wav --model tiny --device vulkan
+```
+
+## Microphone, web app and benchmark
+
+```bash
+amv-stt listen --model tiny --lang en --duration 30
+amv-stt live --engine hybrid --model tiny --speakers 2
+amv-stt app --port 8765
+amv-stt benchmark --audio meeting.wav --model tiny
+amv-stt doctor
+```
+
+The microphone is read with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app). Online speaker labels need `--engine hybrid` or `--engine sherpa`. `app` serves on all interfaces (`--host 0.0.0.0`) without authentication; use `--host 127.0.0.1` to keep it on the device.
+
+## Options
+
+Shared options of `demo`, `transcribe`, `listen`, `live`, `app`, `web`, `diarize`, `benchmark`: `--engine` (whisper/hybrid/sherpa) [whisper], `-m`, `--model`, `-d`, `--device`, `--backend`, `-b` (auto/gpu/vulkan/opencl/cpu) [auto], `--gpu`, `--cpu`, `--lang` [ko], `--threads`, `--vad`, `--quantization` (none/q4_0/q5_1/q8_0/f16) [q5_1], `--prompt`, `--temperature`, `--beam-size`, `-bs` [1], `--translate`, `--extra-args`, `--split-mode`, `-sm`, `--hybrid`, `--no-split-mode`, `--optimize-1`, `--rpc`, `-ts`, `--tensor-split`, `--cluster-rpc-servers`, `--cluster-split-mode`, `--cluster-tensor-split`, `--verbose`
+
+| Command | Options [default] |
+| :--- | :--- |
+| `install` | `-y`, `--yes`, `--engine` (whisper/sherpa/diarization/all), `--diarization`, `--all` |
+| `demo` | shared, `--format` (text/json/srt/vtt) [text], `--output` |
+| `transcribe` | shared, `file`, `--demo`, `--format` (text/json/srt/vtt) [text], `--output` |
+| `listen` | shared, `--duration`, `--diarize`, `--speakers` [2], `--chunk-sec` [2.0] |
+| `live` | shared, `--duration`, `--diarize` [True], `--speakers` [2], `--chunk-sec` [2.0] |
+| `app` | shared, `--host` [0.0.0.0], `--port` [8765], `--speakers` [2] |
+| `web` | shared, `--host` [0.0.0.0], `--port` [8765], `--speakers` [2] |
+| `diarize` | shared, `file`, `--speakers` [2], `--format` (text/json/rttm) [text], `--speed-mode` (accurate/balanced/fast) [balanced], `--window-shift-ratio`, `--output` |
+| `models` | `action` (list/download/remove), `extra_args`, `--model`, `--engine` [whisper] |
+| `doctor` | - |
+| `benchmark` | shared, `--audio` **required** |
+
+`component`, `model` and `instance` commands are added when `amv-component-sdk` is installed. `--vad` and `--quantization` currently have no effect with the whisper engine (choose a quantized model name such as `small-q5_1` instead). The `--rpc`, `--tensor-split` and `--cluster-*` values are for multi-device setups and were not verified.
 
 ## Documentation
 - [Official Documentation & API Reference](https://ameva.pro/lib/stt/)

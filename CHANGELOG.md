@@ -4,6 +4,9 @@
 - `__version__` and every other version string now state the version of the package (`3.0.0` in 3.0.1 and 3.0.2 before). A test compares them.
 - Installation hints name the packages that exist today: `amv-runtime`, `amv-cluster`, `amv-component-sdk`, `amv-device-sdk`.
 - The Node.js hint no longer names `@unokm/ameva-runtime`, a package that was never published.
+- `diarize --format json` no longer prints a status line on stdout before the JSON; the Node `hybrid` engine's `diarize()` returned that whole output as one text segment.
+- The Node `hybrid` engine passes `lang` and `model` on instead of ignoring them.
+- README: commands and examples rewritten to what the code does; claims about TS-VAD overlap resolution (not called by any pipeline) removed.
 
 ---
 

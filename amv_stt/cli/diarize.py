@@ -102,7 +102,7 @@ def run_diarize(args):
         window_shift_ratio=ratio,
     )
 
-    print(f"[*] Diarizing '{args.file}' using engine='{target_engine}' (model='{target_model}', device='{req_device}', speed_mode='{speed_mode}') with {args.speakers} speakers...")
+    print(f"[*] Diarizing '{args.file}' using engine='{target_engine}' (model='{target_model}', device='{req_device}', speed_mode='{speed_mode}') with {args.speakers} speakers...", file=sys.stderr)
     result = engine.diarize(args.file, num_speakers=args.speakers)
 
     if args.output:
