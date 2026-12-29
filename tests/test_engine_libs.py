@@ -64,3 +64,45 @@ def test_a_build_of_the_user_is_neither_replaced_nor_changed(prefix, capsys):
 def test_threads_follow_the_cores_of_this_process(monkeypatch, cores, threads):
     monkeypatch.setattr(os, "sched_getaffinity", lambda pid: set(range(cores)), raising=False)
     assert hardware.get_optimal_threads() == threads
+
+
+@pytest.mark.skipif(not __import__("sys").platform.startswith(("linux", "android")), reason="needs the parent-death signal of Linux")
+def test_the_engine_ends_with_the_program():
+    import signal
+    import subprocess
+    import sys
+    import time
+    code = (
+        "import sys, threading, time, os, glob\n"
+        "from amv_stt.platform.process_pool import run_isolated\n"
+        "threading.Thread(target=run_isolated, args=([sys.executable, '-c', 'import time; time.sleep(60)'],), daemon=True).start()\n"
+        "time.sleep(1.5)\n"
+        "print(open(f'/proc/self/task/{os.getpid()}/children').read() if os.path.exists(f'/proc/self/task/{os.getpid()}/children') else '', flush=True)\n"
+        "time.sleep(60)\n"
+    )
+    host = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    host.stdout.readline()
+    before = _children_of(host.pid)
+    assert before
+    host.send_signal(signal.SIGKILL)
+    host.wait(10)
+    time.sleep(0.5)
+    assert [pid for pid in before if os.path.exists(f"/proc/{pid}") and _state(pid) != "Z"] == []
+
+
+def _state(pid):
+    with open(f"/proc/{pid}/stat") as stat:
+        return stat.read().rsplit(")", 1)[1].split()[0]
+
+
+def _children_of(parent):
+    found = []
+    for entry in os.listdir("/proc"):
+        if entry.isdigit():
+            try:
+                with open(f"/proc/{entry}/stat") as stat:
+                    if int(stat.read().rsplit(")", 1)[1].split()[1]) == parent:
+                        found.append(int(entry))
+            except (OSError, ValueError):
+                continue
+    return found

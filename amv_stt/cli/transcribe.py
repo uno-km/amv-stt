@@ -31,6 +31,14 @@ def refuse_overwriting_input(output: str, audio: str) -> None:
     import os
     if output and os.path.exists(output) and os.path.exists(audio) and os.path.samefile(output, audio):
         raise ValueError(f"--output is the input audio file '{audio}'. It would be overwritten; name another file.")
+    if output and not output.startswith("/tmp"):  # /tmp has its own rule in resolve_safe_output_path
+        # Tried now: after minutes of recognition the text would be lost
+        existed = os.path.exists(output)
+        os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+        with open(output, "a", encoding="utf-8"):
+            pass
+        if not existed:
+            os.remove(output)
 
 
 def note_if_empty(text: str, audio: str) -> None:

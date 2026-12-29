@@ -3,7 +3,7 @@
 import sys
 
 from amv_stt.models.hub import ModelHub
-from amv_stt.models.registry import list_models
+from amv_stt.models.registry import MODEL_REGISTRY, list_models
 from amv_stt.exceptions import RuntimeRequiredError
 
 
@@ -32,7 +32,9 @@ def run_models(args):
         if extra_args:
             if len(extra_args) >= 2:
                 engine_name, model_name = extra_args[0], extra_args[1]
-            elif len(extra_args) == 1:
+            elif model_name and extra_args[0] in MODEL_REGISTRY:  # models download whisper --model tiny
+                engine_name = extra_args[0]
+            else:
                 model_name = extra_args[0]
 
         if not model_name:

@@ -1,7 +1,11 @@
 # Copyright (c) 2026 Uno Kim / AMEVA Foundation. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0 OR Commercial-License
+import ctypes
 import logging
+import os
+import signal
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from typing import Dict, List, Optional
@@ -17,6 +21,25 @@ class SubprocessResult:
     stderr: str
     duration_sec: float
 
+def _end_with_this_program():
+    """What an engine does before it starts: end together with this program, also after SIGKILL.
+
+    The signal is tied to the thread that starts the engine; that thread also waits for it.
+    """
+    try:
+        prctl = ctypes.CDLL(None, use_errno=True).prctl
+    except (OSError, AttributeError):  # not Linux or Android
+        return None
+    parent = os.getpid()
+
+    def setup() -> None:
+        prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
+        if os.getppid() != parent:
+            os._exit(1)  # the program ended before the call above
+
+    return setup
+
+
 def run_isolated(cmd: List[str], timeout: Optional[float] = None, env: Optional[Dict[str, str]] = None, max_retries: int = 2) -> SubprocessResult:
     """Run an engine in isolation, handling crashes and retries."""
     if not cmd or not cmd[0]:
@@ -31,7 +54,8 @@ def run_isolated(cmd: List[str], timeout: Optional[float] = None, env: Optional[
                 text=False,
                 timeout=timeout,
                 env=env,
-                check=False
+                check=False,
+                preexec_fn=None if sys.platform == "win32" else _end_with_this_program(),
             )
             duration = time.time() - start_time
             if result.returncode < 0:
