@@ -92,6 +92,11 @@ class WhisperEngine(Engine):
     def _get_binary_path(self) -> str:
         """Locate the ``whisper.cpp`` binary (whisper-cli or whisper-cpp)."""
         import shutil
+        chosen = os.environ.get("AMV_STT_WHISPER_BIN")
+        if chosen:
+            if not Path(chosen).is_file():
+                raise FileNotFoundError(f"AMV_STT_WHISPER_BIN names a file that does not exist: {chosen}")
+            return chosen
         searched_paths = []
         # 1. Canonical AMEVA Hardware-Accelerated STT binaries (Highest Priority)
         ameva_candidates = [
@@ -448,6 +453,12 @@ class WhisperEngine(Engine):
             logger.info("Running whisper.cpp: %s", " ".join(cmd))
             result = run_isolated(cmd, timeout=time_limit(wav_path), env=run_env)
 
+            if result.returncode in (-4, 132):  # SIGILL
+                raise RuntimeError(
+                    f"The engine {binary} was built for a newer CPU: this one does not have all of its instructions. "
+                    "Install the engine of amv-stt with 'amv-stt install --force' and choose it with "
+                    "'export AMV_STT_WHISPER_BIN=$PREFIX/bin/whisper-cli'. Engines of amv-runtime are used first without that."
+                )
             if result.returncode != 0:
                 raise RuntimeError(
                     f"whisper.cpp exited with code {result.returncode}: "

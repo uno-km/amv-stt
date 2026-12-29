@@ -104,3 +104,19 @@ def test_the_simple_speaker_method_is_not_silent(monkeypatch, caplog):
     assert "less accurate" in caplog.text
     diarizer._extractor = object()  # a speaker model that fails
     assert diarizer.process_chunk(b"\x00\x40" * 16000, 0.0, 1.0).speaker == "Speaker_Unknown"
+
+
+def test_an_engine_for_a_newer_cpu_is_named_with_the_way_out(tmp_path, monkeypatch):
+    program = tmp_path / "whisper-cli"
+    program.write_bytes(b"x")
+    monkeypatch.setenv("AMV_STT_WHISPER_BIN", str(program))
+    monkeypatch.setattr("amv_stt.audio.preprocessor.preprocess", lambda *a, **k: wav(tmp_path / "t.wav", 1))
+    monkeypatch.setattr("amv_stt.models.hub.ModelHub.ensure_model", classmethod(lambda cls, *a, **k: str(program)))
+    asked = []
+    monkeypatch.setattr(process_pool, "run_isolated", lambda cmd, **k: (asked.append(cmd[0]), process_pool.SubprocessResult(-4, "", "", 0.1))[1])
+    with pytest.raises(RuntimeError, match="newer CPU.*AMV_STT_WHISPER_BIN"):
+        create_engine("whisper", device="cpu").transcribe(str(tmp_path / "user.wav"))
+    assert asked[-1] == str(program)
+    monkeypatch.setenv("AMV_STT_WHISPER_BIN", str(tmp_path / "gone"))
+    with pytest.raises(FileNotFoundError, match="AMV_STT_WHISPER_BIN"):
+        create_engine("whisper", device="cpu")._get_binary_path()

@@ -12,6 +12,7 @@
 - Names and transcripts are shown as text; a speaker name could contain a script. The page no longer loads a script from another server.
 
 ### Fixed
+- An engine that was built for a newer CPU (an old bundle of `amv-runtime` on a Galaxy A35) is named with the way out instead of "exited with code -4". `AMV_STT_WHISPER_BIN` chooses the engine.
 - Python 3.14 on Android: one request with deep nesting ended the whole server, because a thread has only 1 MB of stack there. The threads get 8 MB now.
 - `transcribe` of the component stopped with an `AttributeError` on Python 3.8.
 - `pip install "amv-stt[gpu]"` did not install `amv-device-sdk`, so every explicit GPU request stopped with an error. The extra now includes it, and the message names the right command.
