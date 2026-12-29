@@ -2,7 +2,7 @@
 name: "AMV-STT"
 package_name_pypi: "amv-stt"
 package_name_npm: "amv-stt"
-version: "v3.0.3"
+version: "v3.1.0"
 release_name: "Production Release"
 license: "Apache-2.0"
 platform: "Android ARM64 / Termux Bionic"

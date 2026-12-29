@@ -1,7 +1,13 @@
-# v3.0.3 (2026-12-29) — Exact version strings and current package names
+# v3.1.0 (2026-12-30) — access control, records and connectors for the server
+
+### Added
+- `amv-stt app --network on|off` opens the server to other devices or closes it. `--api-key` (`auto` makes one), `--allow`, `--block` and `--rate-limit` say who may use it.
+- The terminal shows who connects and what they do, with a summary at the end. The same records are kept in a folder (`--log-dir`, `--log-days`, `--log-max-mb`); `--access-log off|short|full` and `--log-content` set how much.
+- Connectors: `--connector FILE` adds own addresses, checks and actions in Python; `--webhook URL` sends every record to another program.
+- `--save-settings` keeps these options for the next start. All of it is described in `docs/SERVER.md`.
 
 ### Security
-- `amv-stt app` listens on this device only. Before, it listened on all network interfaces without a login; use `--host 0.0.0.0` if you want that.
+- `amv-stt app` listens on this device only. Before, it listened on all network interfaces without a login; use `--network` if you want that.
 - Other web sites can no longer start the microphone or read the transcript through the browser of a user. Requests with a foreign origin or an unknown host name are refused (`--allow-host NAME` allows a name).
 - Names and transcripts are shown as text; a speaker name could contain a script. The page no longer loads a script from another server.
 

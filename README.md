@@ -107,7 +107,11 @@ amv-stt benchmark --audio meeting.wav --model tiny
 amv-stt doctor
 ```
 
-`listen` records with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app; `ffmpeg` converts the recording). `listen --diarize`, `live` and `app` read the microphone with `ffmpeg` (or `parec`/`arecord`) and use `termux-microphone-record` when that gives no audio. `listen --diarize` and `live` label speakers with `--engine whisper` or `hybrid`; sherpa has no live labels. `app` can be opened on this device only (`http://localhost:8765`). `--host 0.0.0.0` opens it to the network: there is no login, so everyone there can start the microphone and read the transcript; give `--allow-host NAME` if you open it by a name instead of an address.
+`listen` records with `termux-microphone-record` (`pkg install termux-api` and the Termux:API app; `ffmpeg` converts the recording). `listen --diarize`, `live` and `app` read the microphone with `ffmpeg` (or `parec`/`arecord`) and use `termux-microphone-record` when that gives no audio. `listen --diarize` and `live` label speakers with `--engine whisper` or `hybrid`; sherpa has no live labels. `app` can be opened on this device only (`http://localhost:8765`). `--network` opens it to other devices, which can then start the microphone and read the transcript: use it with `--api-key`. Give `--allow-host NAME` if you open it by a name instead of an address.
+
+## Access, records and connectors
+
+`amv-stt app` serves this device only. `--network --api-key auto` opens it to other devices with a key. The terminal and a folder record who connects and what they do, and `--connector my_file.py` or `--webhook URL` add your own functions. All options: `docs/SERVER.md` in the repository, or `amv-stt app --help`.
 
 ## Options
 

@@ -14,6 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from amv_stt.hardware import get_optimal_threads
 from amv_stt.web import server as web
 
 SPEECH = struct.pack("<32000h", *([8000, -8000] * 16000))  # 2 seconds
@@ -285,7 +286,7 @@ def test_it_listens_on_ipv6(app):
 
 @pytest.mark.parametrize("argv,expected", [
     (["app", "--threads", "7", "--cpu"], {"threads": 7, "device": "cpu"}),
-    (["web", "--gpu"], {"threads": 4, "device": "gpu"}),
+    (["web", "--gpu"], {"threads": get_optimal_threads(), "device": "gpu"}),  # as many as suit the device
 ])
 def test_threads_and_device_reach_the_engine(monkeypatch, argv, expected):
     from amv_stt.cli import main as cli
@@ -296,3 +297,23 @@ def test_threads_and_device_reach_the_engine(monkeypatch, argv, expected):
     monkeypatch.setattr(sys, "argv", ["amv-stt", *argv, "--port", "0"])
     cli._run_cli()
     assert {key: created[key] for key in expected} == expected
+
+
+def test_access_options_reach_the_server(monkeypatch, tmp_path, capsys):
+    from amv_stt._serverkit import ServerOptions
+
+    monkeypatch.setattr(web.STTSession, "_init_engine", lambda self: setattr(self, "engine_error", "none"))
+    server = web.STTWebAppServer(port=0, options=ServerOptions(api_key="secret", log_dir=str(tmp_path)))
+    threading.Thread(target=server.httpd.serve_forever, daemon=True).start()
+    try:
+        assert ask(server, "GET", "/api/status")[0].status == 401
+        assert ask(server, "GET", "/", X_API_Key="secret")[0].status == 200
+        assert ask(server, "POST", "/api/clear", b"{}", X_API_Key="secret")[0].status == 200
+        assert ask(server, "POST", "/api/clear", b"{}", X_API_Key="secret", Origin="https://evil.example")[0].status == 403
+        out = []
+        assert wait(lambda: out.append(capsys.readouterr().out) or "clear the transcript" in "".join(out))
+        assert "clear the transcript" in next(tmp_path.glob("access-*.jsonl")).read_text(encoding="utf-8")
+    finally:
+        server.httpd.shutdown()
+        server.httpd.server_close()
+        server.kit.close()

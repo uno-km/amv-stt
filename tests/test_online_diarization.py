@@ -24,6 +24,13 @@ def _generate_pcm_tone(freq_hz: float, duration_sec: float = 1.5, sample_rate: i
     return struct.pack(f"<{num_samples}h", *shorts)
 
 
+def setUpModule():
+    """The tones below are for the built-in signature. The voice model, where it is installed, hears no voices in them."""
+    patcher = patch.object(OnlineSpeakerDiarizer, "_init_extractor", lambda self: None)
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
+
 class TestOnlineSpeakerDiarizer(unittest.TestCase):
     """Test suite for OnlineSpeakerDiarizer."""
 

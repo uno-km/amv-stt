@@ -11,6 +11,7 @@ from amv_stt.cli.listen import run_listen
 from amv_stt.cli.models_cmd import run_models
 from amv_stt.cli.transcribe import run_transcribe
 from amv_stt.platform.installer import main as run_install
+from amv_stt._serverkit import add_server_options
 from amv_stt.web import run_web_app
 from amv_stt.exceptions import RuntimeRequiredError
 
@@ -103,16 +104,18 @@ def _run_cli():
 
     # App / Web subcommand (browser-based real-time meeting diarizer PWA)
     parser_app = subparsers.add_parser("app", parents=[common_parser], help="Launch on-device real-time meeting diarization Web/PWA App")
-    parser_app.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
+    parser_app.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; see --network)")
     parser_app.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
     parser_app.add_argument("--port", type=_PORT, default=8765, help="HTTP server bind port (default: 8765)")
     parser_app.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
+    add_server_options(parser_app)
 
     parser_web = subparsers.add_parser("web", parents=[common_parser], help="Alias for 'app' command")
-    parser_web.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; 0.0.0.0 for the network, without a login)")
+    parser_web.add_argument("--host", type=str, default="127.0.0.1", help="Address to listen on (default: 127.0.0.1, this device only; see --network)")
     parser_web.add_argument("--allow-host", action="append", metavar="NAME", help="Host name under which the page may be opened, for example a Tailscale name (repeatable)")
     parser_web.add_argument("--port", type=_PORT, default=8765, help="HTTP server bind port (default: 8765)")
     parser_web.add_argument("--speakers", type=_COUNT, default=2, help="Expected number of speakers for online diarization")
+    add_server_options(parser_web)
 
     # Diarize subcommand
     parser_diarize = subparsers.add_parser("diarize", parents=[common_parser], help="Diarize and transcribe audio file")

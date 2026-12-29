@@ -32,6 +32,8 @@ PAGE_POLICY = (  # the page has inline script and style, and loads nothing from 
 )
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
 
+from amv_stt._serverkit import ServerKit, ServerOptionError, ServerOptions
+
 __all__ = ["STTWebAppServer", "run_web_app"]
 
 
@@ -349,6 +351,20 @@ class STTSession:
             return "\n".join(f"[{item['timestamp']}] [{item['speaker']}]: {item['text']}" for item in items)
 
 
+# For the records: what a request does, and what the page asks for all the time.
+_ACTIONS = {
+    ("GET", "/"): "open the page",
+    ("GET", "/api/events"): "follow the transcript",
+    ("GET", "/api/export"): "download the transcript",
+    ("POST", "/api/mic/start"): "start the recording",
+    ("POST", "/api/mic/stop"): "stop the recording",
+    ("POST", "/api/stream_audio"): "send sound",
+    ("POST", "/api/rename_speaker"): "rename a speaker",
+    ("POST", "/api/clear"): "clear the transcript",
+}
+_STATUS_POLLS = ("/api/status", "/manifest.json")
+
+
 class WebAppHandler(BaseHTTPRequestHandler):
     """HTTP & SSE Request handler for amv-stt Web/PWA App."""
 
@@ -657,7 +673,9 @@ class STTWebAppServer:
         allowed_hosts: Sequence[str] = (),
         threads: Optional[int] = None,
         device: str = "auto",
+        options: Optional[ServerOptions] = None,
     ) -> None:
+        """``options``: who may connect, records and connectors. Without them the server keeps no records."""
         self.host = host
         self.port = port
         current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -668,6 +686,9 @@ class STTWebAppServer:
         handler = type("WebAppHandler", (WebAppHandler,), {})  # own session for every server object
         handler.static_dir = self.static_dir
         handler.allowed_hosts = frozenset(name.lower() for name in allowed_hosts)
+        self.kit = ServerKit("amv-stt", options, _ACTIONS, _STATUS_POLLS) if options is not None else None
+        if self.kit:
+            handler = self.kit.attach(handler)
         server_class = _ServerV6 if ":" in self.host else _Server
         self.httpd = server_class((self.host, self.port), handler)  # first: a port in use should not cost a model load
         self.port = self.httpd.server_address[1]
@@ -679,8 +700,14 @@ class STTWebAppServer:
         print(" [AMV-STT Live Web/PWA App] Server Running")
         print("=" * 65)
         local = "[::1]" if self.host == "::1" else "localhost"
-        print(f" • Local Access:    http://{local}:{self.port}")
-        if self.host in LOOPBACK:
+        if self.kit:
+            for line in self.kit.banner(self.host, self.port):
+                print(f" • {line}")
+        else:
+            print(f" • Local Access:    http://{local}:{self.port}")
+        if self.kit:
+            pass
+        elif self.host in LOOPBACK:
             print(" • Network Access:  off (this device only; --host 0.0.0.0 opens it)")
         else:
             address = f"[{self.host}]" if ":" in self.host and self.host != "::" else self._get_lan_ip()
@@ -694,12 +721,16 @@ class STTWebAppServer:
         print("Press Ctrl+C to terminate.")
 
         try:
+            if self.kit:
+                self.kit.start(self.host, self.port)
             self.httpd.serve_forever()
         except KeyboardInterrupt:
             print("\nShutting down AMV-STT Web App...")
         finally:
             self.session.shutdown()
             self.httpd.server_close()
+            if self.kit:
+                self.kit.close()
 
     def _get_lan_ip(self) -> str:
         try:
@@ -713,8 +744,18 @@ class STTWebAppServer:
 
 
 def run_web_app(args: Any) -> None:
+    try:
+        options = ServerOptions.from_args("amv-stt", args)
+        _start(args, options)
+    except ServerOptionError as error:
+        print(f"[ERROR] {error}", file=sys.stderr)
+        sys.exit(2)
+
+
+def _start(args: Any, options: ServerOptions) -> None:
     server = STTWebAppServer(
-        host=getattr(args, "host", "127.0.0.1"),
+        options=options,
+        host=options.host(getattr(args, "host", "127.0.0.1")),
         port=getattr(args, "port", 8765),
         engine=getattr(args, "engine", "hybrid"),
         model=getattr(args, "model", None),
